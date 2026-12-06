@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Frame a photo</title>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+  :root{--paper:#fbfaf6;--ink:#1d1c19;--soft:#55524a;--faint:#8b877c;--red:#8a2a1c;--wash:#f3efe4}
+  *{box-sizing:border-box}
+  html{-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:Newsreader,Georgia,serif;font-size:19px;line-height:1.5}
+  main{max-width:660px;margin:0 auto;padding:40px 20px 60px}
+  h1{font-weight:400;font-size:32px;margin:0 0 6px}
+  p{margin:0 0 14px}
+  .dim{color:var(--soft);font-size:16px}
+  #frame{position:relative;width:100%;aspect-ratio:3/2;overflow:hidden;background:var(--wash);border:1px solid #1a1814;outline:1px solid #1a1814;outline-offset:3px;
+         touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;margin:18px 0 22px}
+  #frame.drag{cursor:grabbing}
+  #frame img{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;max-width:none}
+  #frame .empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--faint);font-style:italic;text-align:center;padding:20px}
+  #frame .grid{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .2s;
+     background:linear-gradient(90deg,transparent calc(33.33% - .5px),rgba(255,255,255,.7) calc(33.33% - .5px),rgba(255,255,255,.7) calc(33.33% + .5px),transparent calc(33.33% + .5px),transparent calc(66.66% - .5px),rgba(255,255,255,.7) calc(66.66% - .5px),rgba(255,255,255,.7) calc(66.66% + .5px),transparent calc(66.66% + .5px)),
+                linear-gradient(0deg,transparent calc(33.33% - .5px),rgba(255,255,255,.7) calc(33.33% - .5px),rgba(255,255,255,.7) calc(33.33% + .5px),transparent calc(33.33% + .5px),transparent calc(66.66% - .5px),rgba(255,255,255,.7) calc(66.66% - .5px),rgba(255,255,255,.7) calc(66.66% + .5px),transparent calc(66.66% + .5px))}
+  #frame.drag .grid{opacity:1}
+  .row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 16px}
+  input[type=range]{flex:1;min-width:160px;accent-color:var(--red)}
+  button,label.btn{font:inherit;font-size:17px;background:none;border:none;border-bottom:1px solid var(--red);color:var(--red);cursor:pointer;padding:2px 0}
+  button:disabled{color:var(--faint);border-color:var(--faint);cursor:default}
+  input[type=file]{display:none}
+  #out{font-size:15px;color:var(--soft)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Frame a photo</h1>
+  <p class="dim">Choose a photo, drag it inside the frame and zoom until it looks right, then save it. The saved copy is exactly the frame, 2000×1333 and small enough for the site; upload that one in Pages CMS → Photos.</p>
+
+  <div class="row"><label class="btn" for="pick">choose a photo</label><input id="pick" type="file" accept="image/*"></div>
+
+  <div id="frame"><div class="empty">your photo will appear here</div><div class="grid"></div></div>
+
+  <div class="row"><span class="dim">zoom</span><input id="zoom" type="range" min="1" max="4" step="0.01" value="1" disabled></div>
+  <div class="row"><button id="save" disabled>save framed photo</button><span id="out"></span></div>
+  <p class="dim">Drag with a finger or the mouse. Pinch, the mouse wheel or the slider zooms.</p>
+</main>
+<script>
+const frame = document.getElementById('frame'), zoomEl = document.getElementById('zoom'), saveBtn = document.getElementById('save'), out = document.getElementById('out');
+const W = 2000, Hh = 1333;
+let img = null, name = 'photo', base = 1, z = 1, ox = 0, oy = 0;   // ox, oy: image offset in frame pixels
+
+function fw(){ return frame.clientWidth; } function fh(){ return frame.clientHeight; }
+function clamp(){
+  const s = base*z, iw = img.naturalWidth*s, ih = img.naturalHeight*s;
+  ox = Math.min(0, Math.max(fw() - iw, ox)); oy = Math.min(0, Math.max(fh() - ih, oy));
+}
+function draw(){ if(!img) return; clamp(); img.style.transform = `translate(${ox}px,${oy}px) scale(${base*z})`; }
+function setZoom(nz, cx = fw()/2, cy = fh()/2){
+  nz = Math.max(1, Math.min(4, nz)); const k = nz/z;
+  ox = cx - (cx - ox)*k; oy = cy - (cy - oy)*k; z = nz; zoomEl.value = z; draw();
+}
+
+document.getElementById('pick').onchange = e => {
+  const f = e.target.files[0]; if(!f) return;
+  name = f.name.replace(/\.[^.]+$/,'').replace(/[^\w\-]+/g,'-') || 'photo';
+  const url = URL.createObjectURL(f), im = new Image();
+  im.onload = () => {
+    frame.querySelectorAll('img,.empty').forEach(n => n.remove());
+    img = im; frame.insertBefore(img, frame.firstChild);
+    base = Math.max(fw()/img.naturalWidth, fh()/img.naturalHeight); z = 1;
+    ox = (fw() - img.naturalWidth*base)/2; oy = (fh() - img.naturalHeight*base)/2;
+    zoomEl.disabled = false; zoomEl.value = 1; saveBtn.disabled = false; out.textContent = ''; draw();
+  };
+  im.onerror = () => { out.textContent = "That file couldn't be opened as a photo."; };
+  im.src = url;
+};
+zoomEl.oninput = () => setZoom(+zoomEl.value);
+
+// drag and pinch
+const pts = new Map(); let g0 = null;
+const start = () => { const P = [...pts.values()];
+  g0 = {mx:(P[0].x+(P[1]||P[0]).x)/2, my:(P[0].y+(P[1]||P[0]).y)/2, d:P[1]?Math.hypot(P[0].x-P[1].x,P[0].y-P[1].y):0, ox, oy, z}; };
+frame.addEventListener('pointerdown', e => { if(!img) return; pts.set(e.pointerId,{x:e.clientX,y:e.clientY}); try{frame.setPointerCapture(e.pointerId);}catch(_){} frame.classList.add('drag'); start(); });
+frame.addEventListener('pointermove', e => {
+  if(!pts.has(e.pointerId) || !g0) return; pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  const P = [...pts.values()], mx = (P[0].x+(P[1]||P[0]).x)/2, my = (P[0].y+(P[1]||P[0]).y)/2;
+  const r = frame.getBoundingClientRect();
+  let nz = g0.z; if(P[1] && g0.d) nz = Math.max(1, Math.min(4, g0.z * Math.hypot(P[0].x-P[1].x,P[0].y-P[1].y)/g0.d));
+  const k = nz/g0.z, cx = g0.mx - r.left, cy = g0.my - r.top;
+  z = nz; zoomEl.value = z;
+  ox = cx - (cx - g0.ox)*k + (mx - g0.mx); oy = cy - (cy - g0.oy)*k + (my - g0.my); draw();
+});
+const end = e => { pts.delete(e.pointerId); if(pts.size) start(); else { g0 = null; frame.classList.remove('drag'); } };
+frame.addEventListener('pointerup', end); frame.addEventListener('pointercancel', end);
+frame.addEventListener('wheel', e => { if(!img) return; e.preventDefault(); const r = frame.getBoundingClientRect();
+  setZoom(z*Math.exp(-Math.max(-1,Math.min(1,e.deltaY*0.0025))), e.clientX-r.left, e.clientY-r.top); }, {passive:false});
+addEventListener('resize', () => { if(!img) return; const old = fw(); requestAnimationFrame(() => {
+  const nb = Math.max(fw()/img.naturalWidth, fh()/img.naturalHeight), k = nb/base; base = nb; ox *= k; oy *= k; draw(); }); });
+
+saveBtn.onclick = async () => {
+  const s = base*z, c = document.createElement('canvas'); c.width = W; c.height = Hh;
+  const sx = -ox/s, sy = -oy/s, sw = fw()/s, sh = fh()/s;
+  const ctx = c.getContext('2d'); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(img, sx, sy, sw, sh, 0, 0, W, Hh);
+  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85));
+  const file = new File([blob], name + '-framed.jpg', {type:'image/jpeg'});
+  out.textContent = `${Math.round(blob.size/1024)} KB`;
+  if (navigator.canShare && navigator.canShare({files:[file]}) && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) {
+    try { await navigator.share({files:[file]}); return; } catch(e) { if (e.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+};
+</script>
+</body>
+</html>
