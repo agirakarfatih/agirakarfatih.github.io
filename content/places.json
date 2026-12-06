@@ -2,49 +2,73 @@
   {
     "name": "Ankara",
     "country": "Türkiye",
+    "status": "been",
     "lat": 39.891,
     "lon": 32.783,
-    "status": "been",
     "note": "METU, for now"
   },
   {
     "name": "Bursa",
     "country": "Türkiye",
+    "status": "been",
     "lat": 40.215,
     "lon": 28.99,
-    "status": "been",
     "note": "home"
   },
   {
     "name": "Bitlis",
     "country": "Türkiye",
+    "status": "been",
     "lat": 38.401,
     "lon": 42.108,
-    "status": "been",
-    "note": "YGA workshops"
+    "note": "one of the most beatiful cities I`ve visited"
   },
   {
     "name": "Hatay",
     "country": "Türkiye",
+    "status": "been",
     "lat": 36.202,
     "lon": 36.16,
-    "status": "been",
-    "note": "YGA workshops"
+    "note": "wounded city I hope it heals as soon as possible"
   },
   {
     "name": "Artvin",
     "country": "Türkiye",
+    "status": "been",
     "lat": 41.183,
     "lon": 41.818,
-    "status": "been",
-    "note": "YGA workshops"
+    "note": "green and wet"
   },
   {
     "name": "Cambridge",
     "country": "United Kingdom",
+    "status": "been",
     "lat": 52.205,
     "lon": 0.119,
-    "status": "been",
     "note": "summer 2026, Cavendish"
+  },
+  {
+    "name": "London",
+    "country": "United Kingdom",
+    "status": "been",
+    "lat": 51.5074,
+    "lon": 0.1278,
+    "note": "museums and punk streets"
+  },
+  {
+    "name": "Balıkesir",
+    "country": "Türkiye",
+    "status": "been",
+    "lat": 39.65,
+    "lon": 27.89,
+    "note": "great memories"
+  },
+  {
+    "name": "İzmir",
+    "country": "Türkiye",
+    "status": "been",
+    "lat": 38.42,
+    "lon": 27.14,
+    "note": "fav city, with Bilimler Köyü"
   }
 ]
