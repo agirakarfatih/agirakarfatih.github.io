@@ -115,6 +115,23 @@
   #map .mapbtns button{font:inherit;font-size:18px;line-height:1;width:30px;height:30px;background:#f3ecda;border:1px solid #1a1814;color:#1a1814;cursor:pointer}
   #map .mapbtns button:hover{background:#e7dcc2}
   #map .credit{position:absolute;left:8px;bottom:6px;font-size:12px;color:var(--soft)}
+  #map .pin{cursor:pointer}
+  .pop{position:absolute;z-index:3;width:250px;max-width:calc(100% - 20px);background:#fbfaf6;border:1px solid #1a1814;padding:9px 12px 11px;font-size:15px;line-height:1.35;transform:translate(-30px,calc(-100% - 14px))}
+  .pop.below{transform:translate(-30px,14px)}
+  .pop b{font-weight:500;font-size:17px}
+  .pop .c{color:var(--faint)}
+  .pop .n{font-style:italic;display:block}
+  .pop .strip{display:flex;gap:5px;margin:8px 0 6px}
+  .pop .strip img{width:70px;height:52px;object-fit:cover;border:1px solid #1a1814}
+  .pop .go{color:var(--red);font-size:14px}
+  .pop .x{position:absolute;right:6px;top:0;font-size:20px;color:var(--faint);cursor:pointer;line-height:1.4}
+  .journal figure{margin:0 0 46px}
+  .journal img{display:block;width:100%;height:auto;border:1px solid #1a1814;outline:1px solid #1a1814;outline-offset:3px;background:var(--wash)}
+  .journal figcaption{margin-top:12px;display:grid;grid-template-columns:120px 1fr;gap:4px 16px}
+  .journal .m{font-size:15px;color:var(--faint);line-height:1.4}
+  .journal .m a{color:var(--faint)}
+  .journal .n{font-style:italic}
+  @media (max-width:560px){.journal figcaption{grid-template-columns:1fr}}
   .legend{font-size:15px;color:var(--soft);margin-bottom:26px}
   .legend .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 6px 0 0;vertical-align:0}
   .cols{display:grid;grid-template-columns:1fr 1fr;gap:24px}
@@ -183,6 +200,8 @@
   <section class="page" data-page="elsewhere">
     <h1 class="pt">Elsewhere</h1>
     <p>Places I've been, and places I'd like to go next. I'm still collecting them.</p>
+    <div class="tabs" id="elseTabs"></div>
+    <div id="mapView">
     <div id="map"></div>
     <div class="legend"><span class="dot" style="background:var(--red)"></span>been
       <span class="dot" style="border:1.5px solid var(--ink);margin-left:16px"></span>next</div>
@@ -190,6 +209,8 @@
       <div><h2 style="margin-top:0">Been</h2><ul id="beenList"></ul></div>
       <div><h2 style="margin-top:0">Next</h2><ul id="nextList"></ul></div>
     </div>
+    </div>
+    <div id="photoView"></div>
     <div class="specimen" data-specimen="swallow"></div>
   </section>
 
@@ -233,6 +254,7 @@
    ===================================================================== */
 let POSTS = [{"title": "Hello, world", "slug": "hello", "kind": "personal", "date": "2026-12-06", "body": "<p>I finally made a website. This page is where longer thoughts will go: some about physics, some about everything else.</p>"}];
 let PLACES = [{"name": "Ankara", "country": "Türkiye", "lat": 39.891, "lon": 32.783, "status": "been", "note": "METU, for now"}, {"name": "Bursa", "country": "Türkiye", "lat": 40.215, "lon": 28.99, "status": "been", "note": "home"}, {"name": "Bitlis", "country": "Türkiye", "lat": 38.401, "lon": 42.108, "status": "been", "note": "YGA workshops"}, {"name": "Hatay", "country": "Türkiye", "lat": 36.202, "lon": 36.16, "status": "been", "note": "YGA workshops"}, {"name": "Artvin", "country": "Türkiye", "lat": 41.183, "lon": 41.818, "status": "been", "note": "YGA workshops"}, {"name": "Cambridge", "country": "United Kingdom", "lat": 52.205, "lon": 0.119, "status": "been", "note": "summer 2026, Cavendish"}];
+let PHOTOS = [];
 let PICKS = [{"date": "2026-12-06", "title": "Starless", "artist": "King Crimson", "album": "Red, 1974", "note": "", "link": "https://www.youtube.com/results?search_query=King+Crimson+Starless"}];
 let HOME = {"epigraph": "Life feels a bit like waking up somewhere completely unfamiliar. We are born into a strange, foreign world and slowly forget how strange it is. Science, for me, is the habit of not forgetting: of asking, again and again, where am I, and where have I landed?", "epigraph_by": "a working philosophy", "intro": "<p>I'm a physics undergraduate at METU in Ankara, with a minor in Computational Science &amp; Engineering. I make two-dimensional quantum materials and build the small instruments that measure things. Eventually I want to do experimental work on quantum hardware, and to help make good labs less of a privilege of geography.</p><p>Away from the lab I run, travel whenever I can, play video games, listen to far too much progressive metal, and keep coming back to Ursula K. Le Guin.</p>", "research": [{"title": "2D heterostructures & quantum emitters", "where": "Quantum Photonics Lab, Bilkent UNAM", "text": "I stack TMDC and h-BN flakes by exfoliation and dry transfer, and look at them with PL and Raman spectroscopy. Currently: spectral diffusion of quantum emitters, and h-BN-encapsulated GeS. With İbrahim Sarpkaya."}, {"title": "An integrating picoammeter", "where": "Surface Physics, Cavendish Laboratory, Cambridge (summer 2026)", "text": "A new current-integrating readout for a helium detector: wiring, firmware, phase-locking, and a great deal of Allan deviation. Manuscript in preparation, with Boyao Liu and Bill Allison."}, {"title": "Simulations", "where": "Hacettepe University & METU Environmental Photonics Group", "text": "Molecular dynamics in GROMACS and OpenMM; FDTD of photonic structures in Lumerical."}, {"title": "Sea N Soil", "where": "a team project presented at COP31", "text": "Recovering nitrogen from wastewater and marine mucilage as organic fertiliser, using duckweed."}], "honours": [{"year": "2026", "text": "TÜBİTAK 2224-D fellowship for international research"}, {"year": "2026", "text": "IoP Nanoscience@Surfaces summer school, Cavendish Laboratory"}, {"year": "2024", "text": "Google Quantum AI scholarship"}, {"year": "", "text": "TÜBİTAK undergraduate research scholarship"}, {"year": "", "text": "Nonlinear & quantum optics summer school"}, {"year": "", "text": "Twice shortlisted for CERN Beamline for Schools"}], "elsewhere": "<p>I teach physics workshops in village schools with Young Guru Academy (so far in Bitlis, Hatay and Artvin; once we built a voice-controlled wheelchair). At METU I co-organise <em>Science with Conscience</em>, a small science festival, and help run QSB METU, our quantum student branch. Between 2020 and 2022 I wrote popular science for Evrim Ağacı.</p>", "footnote_word": "Ankara", "footnote": "Roughly 39.89° N, 32.78° E, for now."};
 let SITE = {"links": [{"label": "cv", "url": "cv_fatih.pdf"}, {"label": "email", "url": "mailto:you@example.com"}, {"label": "github", "url": "https://github.com/agirakarfatih"}, {"label": "orcid", "url": "https://orcid.org/0000-0000-0000-0000"}], "listening_intro": "<p>One record a week, usually something in an odd time signature.</p>", "footer": "Last updated December 2026."};
@@ -248,6 +270,7 @@ async function loadContent(){
   try { HOME = await get('home'); } catch(e) {}
   try { GAME = await get('game'); } catch(e) {}
   try { SITE = await get('site'); } catch(e) {}
+  try { PHOTOS = (await get('photos')) || []; } catch(e) {}
   const slugify = t => (t||'post').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
   POSTS.forEach(p => { if(!p.slug) p.slug = slugify(p.title); });
   PICKS.sort((a,b) => String(b.date||'').localeCompare(String(a.date||'')));
@@ -450,6 +473,49 @@ function ringPath(r){   // unwraps rings that cross the date line so fills stay 
     const [x,y]=MERC([p[0]+off,p[1]]); d += (d?'L':'M') + x.toFixed(2)+','+y.toFixed(2); }
   return d;
 }
+const SLUG = t => String(t||'').toLocaleLowerCase('tr').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const H = t => String(t??'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const imgSrc = p => String(p||'').replace(/^\//,'');
+const placeOf = ph => PLACES.find(p => SLUG(p.name) === SLUG(ph.place));
+const sortedPhotos = () => PHOTOS.filter(p => p && p.image).sort((a,b) => String(b.date||'').localeCompare(String(a.date||'')));
+function renderElsewhere(sub, place){
+  const photos = sub === 'photos';
+  document.getElementById('elseTabs').innerHTML =
+    `<a href="#/elsewhere" class="${photos?'':'on'}">map</a><a href="#/elsewhere/photos" class="${photos?'on':''}">photos</a>`;
+  document.getElementById('mapView').style.display = photos ? 'none' : '';
+  const pv = document.getElementById('photoView'); pv.style.display = photos ? '' : 'none';
+  if (!photos) { renderMap(); return; }
+  let list = sortedPhotos(), head = '';
+  if (place) {
+    const P = PLACES.find(p => SLUG(p.name) === place);
+    list = list.filter(ph => SLUG(ph.place) === place);
+    head = `<p class="small"><a href="#/elsewhere/photos">← all photos</a></p><h2 style="margin-top:0">${H(P ? P.name : ph0(list))}${P && P.country ? ` <span class="dim" style="font-size:.7em">${H(P.country)}</span>` : ''}</h2>`;
+  }
+  pv.innerHTML = head + (list.length ? `<div class="journal">${list.map(ph => {
+      const P = placeOf(ph), where = ph.place ? (P ? `<a href="#/elsewhere/photos/${SLUG(P.name)}">${H(P.name)}</a>` : H(ph.place)) : '';
+      return `<figure><img src="${H(imgSrc(ph.image))}" alt="${H(ph.note||ph.place||'photo')}" loading="lazy" decoding="async">
+        <figcaption><div class="m">${ph.date ? fmtDate(ph.date) : ''}${ph.date && where ? '<br>' : ''}${where}</div><div class="n">${H(ph.note||'')}</div></figcaption></figure>`;
+    }).join('')}</div>` : `<p class="dim"><i>No photos here yet.</i></p>`);
+}
+function ph0(l){ return l[0] ? l[0].place : 'Photos'; }
+function showPop(i){
+  const el = document.getElementById('map'); closePop();
+  const p = PLACES[i]; if (!p || !MAPVB) return;
+  const svg = el.querySelector('svg'), r = svg.getBoundingClientRect(), er = el.getBoundingClientRect();
+  const s = Math.max(MAPVB.w/r.width, MAPVB.h/r.height), [x,y] = MERC([+p.lon, +p.lat]);
+  const px = r.left - er.left + r.width/2 + (x - MAPVB.x - MAPVB.w/2)/s, py = r.top - er.top + r.height/2 + (y - MAPVB.y - MAPVB.h/2)/s;
+  const mine = sortedPhotos().filter(ph => SLUG(ph.place) === SLUG(p.name)), link = `#/elsewhere/photos/${SLUG(p.name)}`;
+  const d = document.createElement('div'); d.className = 'pop' + (py < 170 ? ' below' : '');
+  d.innerHTML = `<span class="x" aria-label="close">×</span><b>${H(p.name)}</b>${p.country ? ` <span class="c">· ${H(p.country)}</span>` : ''}
+    ${p.note ? `<span class="n">${H(p.note)}</span>` : ''}
+    ${mine.length ? `<a class="strip" href="${link}">${mine.slice(0,3).map(ph => `<img src="${H(imgSrc(ph.image))}" alt="" loading="lazy">`).join('')}</a>
+      <a class="go" href="${link}">${mine.length} photo${mine.length>1?'s':''} →</a>` : ''}`;
+  d.style.left = Math.max(40, Math.min(er.width - 220, px)) + 'px'; d.style.top = py + 'px';
+  d.querySelector('.x').onclick = closePop;
+  ['pointerdown','wheel'].forEach(t => d.addEventListener(t, e => e.stopPropagation()));
+  el.appendChild(d);
+}
+function closePop(){ document.querySelectorAll('#map .pop').forEach(n => n.remove()); }
 async function renderMap(){
   const been = PLACES.filter(p=>p.status==="been"), next = PLACES.filter(p=>p.status==="next");
   const li = p => `<li>${p.name} <span>${p.country||''}${p.note?' · '+p.note:''}</span></li>`;
@@ -482,7 +548,7 @@ function buildMap(el){
   const R = svg.getBoundingClientRect(), asp = (R.width||600)/(R.height||400);   // match the box's shape
   if (MAPVB.w/MAPVB.h < asp) { const w = MAPVB.h*asp; MAPVB.x -= (w-MAPVB.w)/2; MAPVB.w = w; }
   else { const h = MAPVB.w/asp; MAPVB.y -= (h-MAPVB.h)/2; MAPVB.h = h; }
-  const apply = () => { svg.setAttribute('viewBox', `${MAPVB.x} ${MAPVB.y} ${MAPVB.w} ${MAPVB.h}`); drawPins(); };
+  const apply = () => { svg.setAttribute('viewBox', `${MAPVB.x} ${MAPVB.y} ${MAPVB.w} ${MAPVB.h}`); drawPins(); closePop(); };
   const zoom = (k, cx=MAPVB.x+MAPVB.w/2, cy=MAPVB.y+MAPVB.h/2) => {
     const w = Math.max(6, Math.min(360, MAPVB.w*k)), kk = w/MAPVB.w;
     MAPVB = {x: cx-(cx-MAPVB.x)*kk, y: cy-(cy-MAPVB.y)*kk, w, h: MAPVB.h*kk}; apply();
@@ -497,7 +563,7 @@ function buildMap(el){
     const mx = P.reduce((t,p)=>t+p.x,0)/P.length, my = P.reduce((t,p)=>t+p.y,0)/P.length;
     g0 = {mx, my, d: P.length > 1 ? Math.hypot(P[0].x-P[1].x, P[0].y-P[1].y) : 0, vb:{...MAPVB}, s, r};
   };
-  svg.addEventListener('pointerdown', e => { pts.set(e.pointerId, {x:e.clientX, y:e.clientY}); try { svg.setPointerCapture(e.pointerId); } catch(_) {} svg.classList.add('drag'); start(); });
+  svg.addEventListener('pointerdown', e => { if(!pts.size) tap = {x:e.clientX, y:e.clientY}; pts.set(e.pointerId, {x:e.clientX, y:e.clientY}); try { svg.setPointerCapture(e.pointerId); } catch(_) {} svg.classList.add('drag'); start(); });
   svg.addEventListener('pointermove', e => {
     if(!pts.has(e.pointerId) || !g0) return; pts.set(e.pointerId, {x:e.clientX, y:e.clientY});
     const P = [...pts.values()], mx = P.reduce((t,p)=>t+p.x,0)/P.length, my = P.reduce((t,p)=>t+p.y,0)/P.length;
@@ -510,6 +576,12 @@ function buildMap(el){
     const s = g0.s*k, h = g0.vb.h*k;
     MAPVB = {x: wx - (mx - g0.r.left - g0.r.width/2)*s - w/2, y: wy - (my - g0.r.top - g0.r.height/2)*s - h/2, w, h};
     apply();
+  });
+  let tap = null;
+  svg.addEventListener('pointerup', e => {
+    if (!tap || pts.size > 1 || Math.hypot(e.clientX-tap.x, e.clientY-tap.y) > 6) { tap = null; return; }
+    tap = null; const hit = document.elementFromPoint(e.clientX, e.clientY), g = hit && hit.closest('[data-i]');
+    if (g) showPop(+g.dataset.i); else closePop();
   });
   const end = e => { pts.delete(e.pointerId); if (pts.size) start(); else { g0 = null; svg.classList.remove('drag'); } };
   svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
@@ -530,7 +602,7 @@ function drawPins(){
   g.innerHTML = PLACES.map((p, i) => { const [x,y] = pts[i], w = p.name.length*fs*0.48;
     // put the label on the left if another pin sits where it would go
     const left = pts.some(([qx,qy], j) => j!==i && qx > x && qx < x + rad*1.6 + w && Math.abs(qy-y) < fs*0.7);
-    return `<g><title>${p.name}${p.note?' · '+p.note:''}</title><circle class="pin ${p.status==='next'?'next':'been'}" cx="${x}" cy="${y}" r="${rad}"/>
+    return `<g data-i="${i}"><title>${p.name}${p.note?' · '+p.note:''}</title><circle class="pin ${p.status==='next'?'next':'been'}" cx="${x}" cy="${y}" r="${rad}"/>
       <text class="plabel" x="${left ? x-rad*1.6 : x+rad*1.6}" y="${y+fs*0.35}" text-anchor="${left?'end':'start'}" font-size="${fs}" stroke-width="${3*s}">${p.name}</text></g>`; }).join('');
 }
 
@@ -605,7 +677,7 @@ function route(){
   document.title = TITLES[page];
   document.body.classList.toggle('inner', page!=='here');
   if(page==="writing") renderWriting(parts[1]);
-  if(page==="elsewhere") renderMap();
+  if(page==="elsewhere") renderElsewhere(parts[1], parts[2]);
   if(page==="play" && window.__flapRedraw) setTimeout(window.__flapRedraw,0);
   window.scrollTo(0,0);
 }
