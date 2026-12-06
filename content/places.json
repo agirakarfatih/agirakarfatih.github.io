@@ -70,5 +70,61 @@
     "lat": 38.42,
     "lon": 27.14,
     "note": "fav city, with Bilimler Köyü"
+  },
+  {
+    "name": "Konya",
+    "country": "Türkiye",
+    "status": "been",
+    "lat": 37.87,
+    "lon": 31.49,
+    "note": "enjoyed walking, and loved etli ekmek"
+  },
+  {
+    "name": "İstanbul",
+    "country": "Türkiye",
+    "status": "been",
+    "lat": 41.01,
+    "lon": 28.98,
+    "note": "the city I enjoy exploring most so far"
+  },
+  {
+    "name": "Muğla",
+    "country": "Türkiye",
+    "status": "been",
+    "lat": 37.22,
+    "lon": 28.37,
+    "note": "free bodrum vacation xd"
+  },
+  {
+    "name": "Aydın",
+    "country": "Türkiye",
+    "status": "been",
+    "lat": 33.85,
+    "lon": 27.85,
+    "note": "omg i love all aegean coast line"
+  },
+  {
+    "name": "Çanakkale",
+    "country": "Türkiye",
+    "status": "been",
+    "lat": 40.15,
+    "lon": 26.41,
+    "note": "couldnt discovered so much"
+  },
+  {
+    "name": "Eskişehir",
+    "country": "Türkiye",
+    "status": "been",
+    "lat": 39.7767,
+    "lon": 30.5206,
+    "note": "love hangin out and çibörek"
+  },
+  {
+    "name": "Antalya",
+    "country": "Türkiye",
+    "status": "been",
+    "lat": 36.89,
+    "lon": 30.71,
+    "note": "too hot for me :/"
   }
 ]
