@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fatih Ağırakar</title>
+<meta name="description" content="Fatih Ağırakar, physics undergraduate at METU. 2D quantum materials, small instruments, writing, music, and a small game about swallows.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+  :root{ --paper:#fbfaf6; --ink:#1d1c19; --soft:#55524a; --faint:#8b877c; --rule:#dedad0; --red:#8a2a1c; --wash:#f3efe4; }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:"Newsreader",Georgia,"Times New Roman",serif;
+       font-size:19px;line-height:1.6;font-optical-sizing:auto;-webkit-font-smoothing:antialiased}
+  main{position:relative;max-width:660px;margin:0 auto;padding:56px 24px 40px}
+  a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px;text-decoration-thickness:1px}
+  a:hover{color:var(--red);text-decoration-color:var(--red)}
+  ::selection{background:#ecd9d3}
+  p{margin:0 0 16px}
+  i,em{font-style:italic}
+
+  /* masthead + spiral nav */
+  .mast{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
+  .mast .name{font-size:30px;line-height:1.1;text-decoration:none;color:var(--ink)}
+  .mast .name:hover{color:var(--red)}
+  .mast .links{color:var(--soft);font-size:16px}
+  .mast .links a{color:var(--soft)}
+  .sep{color:var(--faint);margin:0 .3em}
+  .spiral{display:block;width:min(100%,500px);margin:24px 0 8px;overflow:visible}
+  .spiral a{text-decoration:none}
+  .spiral .plate{fill:#f3ecda}
+  .spiral .frame{fill:none;stroke:#1a1814;stroke-width:.25}
+  .spiral .shade{pointer-events:none}
+  .spiral .shade path{fill:none;stroke:#1a1814}
+  .spiral a rect{fill:transparent;stroke:#1a1814;stroke-width:.35;transition:fill .25s}
+  .spiral a:hover rect{fill:rgba(26,24,20,.05)}
+  .spiral a.on rect{fill:rgba(138,42,28,.08)}
+  .spiral text{font-family:"Newsreader",Georgia,serif;font-style:italic;fill:#1a1814;pointer-events:none;
+               paint-order:stroke;stroke:#f3ecda;stroke-width:1.1;stroke-linejoin:round}
+  .spiral a.on text,.spiral a:hover text{fill:var(--red)}
+  .spiral text.out{pointer-events:auto;cursor:pointer}
+  .spiral text.fib{font-style:normal}
+  .spiral .arc{fill:none;stroke:#1a1814;stroke-width:.8;pointer-events:none}
+  .spiral-note{font-size:14px;color:var(--faint);margin:0 0 34px}
+  .textnav{display:none;font-size:16px;color:var(--soft);margin:0 0 36px}
+  .textnav a{color:var(--soft)} .textnav a.on{color:var(--red);text-decoration-color:var(--red)}
+  body.inner .spiral{width:240px;margin:20px 0 10px}
+  body.inner .spiral text.out,body.inner .spiral text.fib{display:none}
+  body.inner .spiral-note{display:none}
+  body.inner .textnav{display:block}
+
+  .page{display:none}
+  .page.on{display:block;animation:fade .35s ease}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+
+  h1.pt{font-weight:400;font-size:36px;line-height:1.15;margin:0 0 18px;letter-spacing:-.01em}
+  h2{font-weight:500;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin:52px 0 14px}
+  .small,.dim{font-size:16px;color:var(--soft)}
+  sup{color:var(--red);font-size:13px;padding-left:1px}
+
+  .epigraph{margin:8px 0 40px;padding-left:22px;border-left:1px solid var(--red)}
+  .epigraph p{font-style:italic;font-size:21px;line-height:1.55;margin:0;color:#2a2925}
+  .epigraph .q{font-style:normal;font-size:16px;color:var(--faint);margin-top:12px;letter-spacing:.02em}
+
+  ul.plain{list-style:none;padding:0;margin:0}
+  ul.plain > li{margin:0 0 18px}
+  ul.plain .what{font-weight:500}
+  ul.plain .meta{display:block;color:var(--soft);font-size:16px}
+  ul.dense{list-style:none;padding:0;margin:0}
+  ul.dense li{display:flex;gap:18px;margin:0 0 6px}
+  ul.dense .y{color:var(--faint);min-width:44px;font-variant-numeric:tabular-nums;font-size:17px;padding-top:1px;flex-shrink:0}
+
+  /* specimen drawings in the margin */
+  .specimen{margin:56px auto 0;width:170px;text-align:center}
+  .specimen svg{width:170px;height:170px;display:block}
+  .specimen svg *{fill:none;stroke:var(--ink);stroke-width:1;stroke-linecap:round;stroke-linejoin:round}
+  .specimen svg .thin{stroke-width:.6;opacity:.7}
+  .specimen svg .paper{fill:var(--paper)}
+  .specimen svg .lit{fill:#f6e3a1}
+  .specimen svg .dot{fill:var(--ink);stroke:none}
+  .specimen svg .glow{stroke:none;fill:url(#glow)}
+  .specimen .cap{font-size:14px;line-height:1.4;color:var(--soft);margin-top:6px}
+  .specimen .cap i{color:var(--ink)}
+  @media (min-width:1180px){
+    .specimen{position:absolute;left:calc(100% + 20px);top:240px;margin:0;width:190px;text-align:left}
+  }
+
+  /* writing */
+  .tabs{display:flex;gap:18px;margin:0 0 26px;font-size:17px}
+  .tabs a{color:var(--soft);text-decoration:none;padding-bottom:2px;border-bottom:1px solid transparent}
+  .tabs a.on{color:var(--red);border-bottom-color:var(--red)}
+  .posts{list-style:none;padding:0;margin:0}
+  .posts li{display:flex;gap:18px;padding:8px 0;border-bottom:1px dotted var(--rule)}
+  .posts .d{color:var(--faint);min-width:92px;font-size:16px;font-variant-numeric:tabular-nums;padding-top:2px;flex-shrink:0}
+  .posts .k{color:var(--faint);font-size:14px;font-style:italic;margin-left:6px}
+  article.post h1{font-weight:400;font-size:34px;line-height:1.2;margin:0 0 6px}
+  article.post .byline{color:var(--faint);font-size:15.5px;margin-bottom:28px}
+
+  /* map */
+  #map{width:100%;height:380px;border:1px solid var(--rule);background:var(--wash);margin:6px 0 10px}
+  .leaflet-container{font-family:"Newsreader",Georgia,serif;font-size:15px}
+  .leaflet-tooltip{font-family:"Newsreader",Georgia,serif;font-size:15px;border-radius:0;box-shadow:none;border:1px solid var(--rule)}
+  .legend{font-size:15px;color:var(--soft);margin-bottom:26px}
+  .legend .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 6px 0 0;vertical-align:0}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  @media (max-width:560px){.cols{grid-template-columns:1fr}}
+  .cols ul{list-style:none;padding:0;margin:0;font-size:17px}
+  .cols li{margin:0 0 4px}
+  .cols li span{color:var(--faint);font-size:15px}
+
+  /* listening */
+  .pick{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:22px 0;margin:6px 0 30px}
+  .pick .when{color:var(--faint);font-size:15px;letter-spacing:.04em}
+  .pick .t{font-size:28px;line-height:1.2;margin:6px 0 2px}
+  .pick .a{font-size:18px;color:var(--soft)}
+  .pick .note{margin:12px 0 0;font-style:italic}
+
+  /* fly south */
+  figure.flight{position:relative;margin:22px -40px 10px}
+  @media (max-width:760px){ figure.flight{margin:22px 0 10px} }
+  #fly{width:100%;aspect-ratio:16/11;display:block;border:1px solid var(--rule);touch-action:none;cursor:crosshair}
+  .fly-over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+            background:rgba(251,250,246,.86);padding:24px}
+  .fly-over.hide{display:none}
+  .fly-over h3{font-weight:400;font-size:30px;margin:0 0 6px}
+  .fly-over p{color:var(--soft);font-size:17px;max-width:420px;margin:0 0 18px}
+  .fly-over button{font:inherit;font-size:18px;background:none;border:none;border-bottom:1px solid var(--red);color:var(--red);cursor:pointer;padding:2px 0}
+  .fly-over button:hover{color:var(--ink);border-color:var(--ink)}
+  .notes{margin-top:56px;padding-top:14px;border-top:1px solid var(--rule);font-size:15.5px;color:var(--soft)}
+  .notes ol{padding-left:20px;margin:0}
+  footer{max-width:660px;margin:0 auto;padding:28px 24px 64px;color:var(--faint);font-size:15px}
+</style>
+</head>
+<body>
+
+<!-- shared SVG defs for the specimen drawings -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <radialGradient id="glow"><stop offset="0" stop-color="#f2d16b" stop-opacity=".95"/><stop offset=".55" stop-color="#f2d16b" stop-opacity=".35"/><stop offset="1" stop-color="#f2d16b" stop-opacity="0"/></radialGradient>
+  </defs>
+</svg>
+
+<main>
+  <div class="mast">
+    <a class="name" href="#/">Fatih Ağırakar</a>
+    <span class="links">
+      <a href="cv_fatih.pdf">cv</a><span class="sep">·</span>
+      <a href="mailto:you@example.com">email</a><span class="sep">·</span>
+      <a href="https://github.com/agirakarfatih">github</a><span class="sep">·</span>
+      <a href="https://orcid.org/0000-0000-0000-0000">orcid</a>
+    </span>
+  </div>
+
+  <svg class="spiral" id="spiral" viewBox="-1 -1 132 82" role="navigation" aria-label="site sections"></svg>
+  <p class="textnav" id="textnav"></p>
+  <p class="spiral-note">The menu is a Fibonacci spiral: 1, 1, 2, 3, 5, 8. The further in you go, the smaller things get.</p>
+
+  <!-- ================= HERE (home) ================= -->
+  <section class="page" data-page="here">
+    <div class="epigraph">
+      <p>Life feels a bit like waking up somewhere completely unfamiliar. We are born into a strange, foreign world
+         and slowly forget how strange it is. Science, for me, is the habit of not forgetting: of asking, again and again,
+         where am I, and where have I landed?</p>
+      <p class="q">— a working philosophy</p>
+    </div>
+
+    <p>I'm a physics undergraduate at METU in Ankara<sup>1</sup>, with a minor in Computational
+       Science &amp; Engineering. I make two-dimensional quantum materials and build the small instruments that measure
+       things. Eventually I want to do experimental work on quantum hardware, and to help make good labs less of a
+       privilege of geography.</p>
+    <p>Away from the lab I run, travel whenever I can, play video games, listen to far too much progressive metal,
+       and keep coming back to Ursula K. Le Guin.</p>
+
+    <h2>Research</h2>
+    <ul class="plain">
+      <li><span class="what">2D heterostructures &amp; quantum emitters</span>, Quantum Photonics Lab, Bilkent UNAM
+        <span class="meta">I stack TMDC and h-BN flakes by exfoliation and dry transfer, and look at them with PL and Raman
+          spectroscopy. Currently: spectral diffusion of quantum emitters, and h-BN-encapsulated GeS. With
+          İbrahim Sarpkaya.</span></li>
+      <li><span class="what">An integrating picoammeter</span>, Surface Physics, Cavendish Laboratory, Cambridge (summer 2026)
+        <span class="meta">A new current-integrating readout for a helium detector: wiring, firmware, phase-locking, and a
+          great deal of Allan deviation. Manuscript in preparation, with Boyao Liu and Bill Allison.</span></li>
+      <li><span class="what">Simulations</span>, Hacettepe University &amp; METU Environmental Photonics Group
+        <span class="meta">Molecular dynamics in GROMACS and OpenMM; FDTD of photonic structures in Lumerical.</span></li>
+      <li><span class="what">Sea N Soil</span>, a team project presented at COP31
+        <span class="meta">Recovering nitrogen from wastewater and marine mucilage as organic fertiliser, using duckweed.</span></li>
+    </ul>
+
+    <h2>Honours &amp; schools</h2>
+    <ul class="dense">
+      <li><span class="y">2026</span><span>TÜBİTAK 2224-D fellowship for international research</span></li>
+      <li><span class="y">2026</span><span>IoP Nanoscience@Surfaces summer school, Cavendish Laboratory</span></li>
+      <li><span class="y">2024</span><span>Google Quantum AI scholarship</span></li>
+      <li><span class="y"></span><span>TÜBİTAK undergraduate research scholarship</span></li>
+      <li><span class="y"></span><span>Nonlinear &amp; quantum optics summer school</span></li>
+      <li><span class="y"></span><span>Twice shortlisted for CERN Beamline for Schools</span></li>
+    </ul>
+
+    <h2>Elsewhere</h2>
+    <p>I teach physics workshops in village schools with Young Guru Academy (so far in Bitlis, Hatay and Artvin; once we built
+       a voice-controlled wheelchair). At METU I co-organise <i>Science with Conscience</i>, a small science festival, and
+       help run QSB METU, our quantum student branch. Between 2020 and 2022 I wrote popular science for Evrim Ağacı.</p>
+
+    <div class="notes">
+      <ol><li>Roughly 39.89° N, 32.78° E, for now.</li></ol>
+    </div>
+
+    <div class="specimen" data-specimen="moth"></div>
+  </section>
+
+  <!-- ================= WRITING ================= -->
+  <section class="page" data-page="writing">
+    <h1 class="pt">Writing</h1>
+    <div id="writing"></div>
+    <div class="specimen" data-specimen="beetle"></div>
+  </section>
+
+  <!-- ================= ELSEWHERE (map) ================= -->
+  <section class="page" data-page="elsewhere">
+    <h1 class="pt">Elsewhere</h1>
+    <p>Places I've been, and places I'd like to go next. I'm still collecting them.</p>
+    <div id="map"></div>
+    <div class="legend"><span class="dot" style="background:var(--red)"></span>been
+      <span class="dot" style="border:1.5px solid var(--ink);margin-left:16px"></span>next</div>
+    <div class="cols">
+      <div><h2 style="margin-top:0">Been</h2><ul id="beenList"></ul></div>
+      <div><h2 style="margin-top:0">Next</h2><ul id="nextList"></ul></div>
+    </div>
+    <div class="specimen" data-specimen="swallow"></div>
+  </section>
+
+  <!-- ================= LISTENING ================= -->
+  <section class="page" data-page="listening">
+    <h1 class="pt">Listening</h1>
+    <p>One record a week, usually something in an odd time signature.</p>
+    <div id="pick"></div>
+    <h2>Earlier picks</h2>
+    <ul class="posts" id="pickArchive"></ul>
+    <div class="specimen" data-specimen="cricket"></div>
+  </section>
+
+  <!-- ================= NOW ================= -->
+  <section class="page" data-page="now">
+    <h1 class="pt">Now</h1>
+    <p class="dim" id="nowDate"></p>
+    <ul class="plain" id="nowList"></ul>
+    <h2>Recently learned</h2>
+    <p id="nowFact"></p>
+    <div class="specimen" data-specimen="mayfly"></div>
+  </section>
+
+  <!-- ================= PLAY ================= -->
+  <section class="page" data-page="play">
+    <h1 class="pt">Fly south</h1>
+    <p>Every autumn the swallows leave Bursa for the far side of the Sahara. Take one there. Steer with the mouse,
+       a finger or the arrow keys. The corner map shows where you really are.</p>
+    <figure class="flight">
+      <canvas id="fly"></canvas>
+      <div class="fly-over" id="flyOver"></div>
+    </figure>
+    <p class="small" id="flyBest"></p>
+    <div class="specimen" data-specimen="firefly"></div>
+  </section>
+</main>
+
+<footer>Last updated December 2026.</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+/* =====================================================================
+   CONTENT — edit these lists to update the site. No build step needed.
+   ===================================================================== */
+
+/* Blog posts. kind: "science" or "personal". body is HTML. Newest first is not required. */
+const POSTS = [
+  { slug: "hello", kind: "personal", date: "2026-12-06", title: "Hello, world",
+    body: `<p>I finally made a website. This page is where longer thoughts will go: some about physics, some about
+           everything else.</p>` },
+];
+
+/* Places. status: "been" or "next". */
+const PLACES = [
+  { name: "Ankara",    country: "Türkiye", lat: 39.891, lon: 32.783, status: "been", note: "METU, for now" },
+  { name: "Bursa",     country: "Türkiye", lat: 40.215, lon: 28.990, status: "been", note: "home" },
+  { name: "Bitlis",    country: "Türkiye", lat: 38.401, lon: 42.108, status: "been", note: "YGA workshops" },
+  { name: "Hatay",     country: "Türkiye", lat: 36.202, lon: 36.160, status: "been", note: "YGA workshops" },
+  { name: "Artvin",    country: "Türkiye", lat: 41.183, lon: 41.818, status: "been", note: "YGA workshops" },
+  { name: "Cambridge", country: "United Kingdom", lat: 52.205, lon: 0.119, status: "been", note: "summer 2026, Cavendish" },
+  // add wishes like this:
+  // { name: "Reykjavík", country: "Iceland", lat: 64.146, lon: -21.942, status: "next" },
+];
+
+/* Music picks. The first entry is shown as the current pick. */
+const PICKS = [
+  { date: "2026-12-06", title: "Starless", artist: "King Crimson", album: "Red, 1974", note: "",
+    link: "https://www.youtube.com/results?search_query=King+Crimson+Starless" },
+];
+
+/* The /now page. */
+const NOW = {
+  updated: "6 December 2026",
+  items: [
+    "Applying to graduate programmes for autumn 2027, mostly in experimental quantum hardware.",
+    "Measuring spectral diffusion of quantum emitters at UNAM.",
+    "Building an analog-style display for the picoammeter, because a needle is more fun than a number.",
+    "Taking quantum mechanics and an introduction to quantum computing.",
+    "Learning to run, slowly and with too many graphs.",
+  ],
+  fact: `Crickets are thermometers. The snowy tree cricket chirps faster when it's warm, closely enough that counting its
+         chirps in 14 seconds and adding 40 gives the temperature in °F (Dolbear's law, 1897).`,
+};
+
+/* =====================================================================
+   SPECIMEN DRAWINGS (hand-made line art, drawn as one half + mirror)
+   ===================================================================== */
+const SPEC = {
+  moth: { cap: `<i>Saturnia pyri</i>, the giant peacock moth. Also drawn to the light.`, half: `
+      <path d="M103,66 C108,58 114,51 123,46"/>
+      <path class="thin" d="M106,62 l-1,-4 M106,62 l4,-1 M109,58 l-1,-4 M109,58 l4,-1 M112,55 l0,-4 M112,55 l4,0 M116,52 l0,-4 M116,52 l4,0 M119,49 l1,-3 M119,49 l3,1"/>
+      <path d="M106,80 C122,62 150,46 180,42 C186,41 190,45 188,52 C186,70 182,88 172,100 C150,104 124,100 107,96 Z"/>
+      <path class="thin" d="M181,48 C182,66 176,86 165,98"/>
+      <path class="thin" d="M172,46 L167,53 L173,58 L166,65 L172,71 L164,79 L169,85 L159,93 L162,98"/>
+      <path class="thin" d="M119,72 C124,80 121,89 117,98"/>
+      <ellipse cx="146" cy="72" rx="9" ry="8"/><circle class="thin" cx="146" cy="72" r="5"/><circle class="dot" cx="146" cy="72" r="2.4"/>
+      <path d="M107,98 C130,102 158,106 172,116 C178,132 168,156 150,164 C134,170 116,156 108,128 Z"/>
+      <path class="thin" d="M168,121 C171,137 164,153 151,159"/>
+      <path class="thin" d="M161,117 L157,125 L163,131 L155,139 L160,146 L150,153"/>
+      <path class="thin" d="M116,111 C124,120 126,133 121,146"/>
+      <ellipse cx="141" cy="132" rx="8" ry="7"/><circle class="thin" cx="141" cy="132" r="4.2"/><circle class="dot" cx="141" cy="132" r="2.1"/>`,
+    body: `<circle cx="100" cy="68" r="5"/><ellipse cx="100" cy="85" rx="8" ry="12"/>
+           <path class="thin" d="M95,79 l2,3 M100,77 l0,4 M105,79 l-2,3 M94,87 l3,2 M106,87 l-3,2 M98,91 l1,3 M102,91 l-1,3"/>
+           <ellipse cx="100" cy="116" rx="6" ry="18"/><path class="thin" d="M95,104 h10 M94.5,110 h11 M94.5,116 h11 M95,122 h10 M96,128 h8"/>` },
+
+  beetle: { cap: `<i>Carabus</i> sp., a ground beetle. Nocturnal and patient, like a draft.`, half: `
+      <path d="M103,41 C108,36 108,31 104,28"/><circle class="dot" cx="107" cy="46" r="1.8"/>
+      <path class="thin" d="M106,41 L112,35 L114,31"/>
+      <path d="M108,44 C115,32 121,20 126,5"/><path class="thin" d="M111,38 l3,1 M114,32 l3,1 M117,26 l3,1 M120,19 l3,1 M123,12 l3,1"/>
+      <path d="M100,60 C110,60 118,62 120,70 C121,78 116,84 110,88 L100,88"/>
+      <path class="thin" d="M100,66 C106,66 111,68 113,72"/>
+      <path d="M101,90 C120,90 132,104 132,128 C132,156 118,176 101,180"/>
+      <path class="thin" d="M106,94 C110,120 110,150 106,174 M112,96 C118,120 118,150 112,170 M118,100 C124,122 124,148 118,164 M124,108 C128,124 128,142 124,154"/>
+      <path d="M117,73 L133,63 L139,48 L143,35"/><path class="thin" d="M139,48 l3,-1 M141,42 l3,-1"/>
+      <path d="M124,104 L146,101 L162,111 L178,117"/><path class="thin" d="M166,113 l1,-3 M171,115 l1,-3"/>
+      <path d="M126,132 L146,148 L163,171 L175,190"/><path class="thin" d="M166,176 l3,-2 M170,182 l3,-2"/>`,
+    body: `<path d="M100,40 C106,40 109,44 109,50 C109,56 106,60 100,60 C94,60 91,56 91,50 C91,44 94,40 100,40 Z"/><path d="M100,90 L100,180"/>` },
+
+  swallow: { cap: `<i>Hirundo rustica</i>, the barn swallow. Crosses continents every year, no map needed.`, half: `
+      <path d="M106,53 C108,57 109,61 108,65 C110,82 109,100 105,114 C103,118 102,120 100,121"/>
+      <path d="M108,63 C126,52 156,51 176,65 C186,73 193,87 196,104 C188,97 178,93 168,92 L162,95 L158,92 L152,95 L148,92 L141,95 L137,92 L130,94 L125,91 L118,93 C114,92 110,90 108,86"/>
+      <path class="thin" d="M161,66 L192,99 M156,67 L178,92 M151,68 L166,93 M145,69 L155,94 M139,71 L144,94 M133,73 L134,93"/>
+      <path class="thin" d="M110,70 C126,62 144,60 162,64 M111,77 C124,72 138,70 150,71"/>
+      <path d="M104,116 C108,134 114,156 125,187 C116,166 108,146 103,130 L100,139"/>
+      <path class="thin" d="M102,122 L106,142 M101,124 L103,140"/>
+      <circle class="dot" cx="103.4" cy="47.5" r="1"/>
+      <path class="thin" d="M101,57 C103,59 105,58 106,56"/>`,
+    body: `<path d="M100,41 C104,41 107,45 107,50 C107,53 106,54 106,53"/><path d="M100,41 C96,41 93,45 93,50 C93,53 94,54 94,53"/>
+           <path d="M97.6,42 L100,35.5 L102.4,42"/><path class="thin" d="M100,68 L100,108"/>` },
+
+  cricket: { cap: `<i>Gryllus campestris</i>, the field cricket. Keeps strange time.`, half: `
+      <path d="M106,42 C116,26 132,12 152,2"/>
+      <ellipse class="dot" cx="108.5" cy="48" rx="2.6" ry="3.6"/>
+      <path class="thin" d="M104,62 L108,69"/>
+      <path d="M100,63 L114,64 C118,67 119,74 117,83 L100,84"/>
+      <path class="thin" d="M103,68 C107,70 111,70 115,68 M103,78 C107,79 111,79 115,78"/>
+      <path d="M100,84 L116,85 C119,101 118,119 114,134 C110,142 106,146 100,147"/>
+      <path class="thin" d="M100,112 C108,112 114,110 117,107 M104,87 C106,96 106,104 105,111 M110,87 C112,96 112,104 111,110"/>
+      <path class="thin" d="M102,120 h10 M102,128 h9 M102,136 h7"/>
+      <path d="M104,146 C108,160 110,170 114,182"/>
+      <path d="M114,67 L126,62 L132,52 L135,45"/>
+      <path d="M116,86 L130,90 L136,101 L139,109"/>
+      <path d="M113,96 C127,95 134,108 131,123 C129,131 125,136 121,134 C119,124 118,110 113,104 Z"/>
+      <path d="M126,135 L136,170 L139,182 L143,190"/>
+      <path class="thin" d="M130,145 l4,-1 M132,153 l4,-1 M134,161 l4,-1 M135,168 l4,-1"/>`,
+    body: `<circle cx="100" cy="52" r="12"/><path d="M100,147 L100,170"/>` },
+
+  mayfly: { cap: `<i>Ephemera danica</i>, a mayfly. Lives for about a day, much like this page.`, half: `
+      <path class="thin" d="M102,36 L109,29"/><circle class="dot" cx="103" cy="38" r="2.2"/>
+      <path d="M104,48 C130,40 168,30 195,25 C197,31 193,37 186,41 C160,53 130,59 105,58 Z"/>
+      <path class="thin" d="M106,50 C140,42 170,33 194,27 M106,53 C138,47 166,38 190,34 M106,55 C134,51 160,45 186,40 M106,57 C130,55 150,51 172,47"/>
+      <path class="thin" d="M118,46 L119,57 M128,43 L130,57 M138,41 L141,56 M148,38 L152,54 M158,35 L162,52 M168,33 L172,49 M178,30 L181,45 M187,28 L189,42"/>
+      <path d="M105,60 C116,60 126,64 124,70 C118,74 110,70 105,64"/>
+      <path class="thin" d="M107,62 L121,68 M110,61 L118,71"/>
+      <path class="thin" d="M103,46 L114,38 L118,20"/><path class="thin" d="M104,60 L114,64 L118,73"/><path class="thin" d="M104,64 L112,72 L114,82"/>
+      <path d="M101,142 C108,160 112,180 117,198"/>`,
+    body: `<circle cx="100" cy="40" r="4.5"/><ellipse cx="100" cy="53" rx="5" ry="9"/>
+           <path d="M98,62 C96,80 96,110 98,140 L100,143 L102,140 C104,110 104,80 102,62"/>
+           <path class="thin" d="M97,72 h6 M97,80 h6 M97,88 h6 M97,96 h6 M97,104 h6 M97.5,112 h5 M97.5,120 h5 M98,128 h4 M98,135 h4"/>
+           <path d="M100,143 L100,198"/>` },
+
+  firefly: { cap: `<i>Lampyris noctiluca</i>, the glow-worm. Not on the menu: swallows prefer flies.`, half: ``,
+    body: `<ellipse class="glow" cx="97" cy="96" rx="40" ry="36"/>
+      <path d="M95,199 C97,172 100,142 104,112 C106,96 108,84 111,70"/>
+      <path d="M101,152 C90,147 76,149 61,158"/>
+      <path d="M104,122 C116,118 129,118 142,125"/>
+      <path class="thin" d="M99,176 C90,174 82,176 74,181"/>
+      <path class="paper" d="M88,150 C86,144 88,139 92,137 C94,142 93,147 88,150 Z"/>
+      <path class="paper" d="M78,152 C75,146 76,141 80,139 C83,144 82,149 78,152 Z"/>
+      <path class="paper" d="M68,155 C64,150 65,145 68,143 C71,147 71,152 68,155 Z"/>
+      <path class="paper" d="M84,154 C80,159 80,164 83,167 C86,162 87,158 84,154 Z"/>
+      <path class="paper" d="M72,158 C68,162 68,167 70,170 C74,166 74,162 72,158 Z"/>
+      <path class="paper" d="M114,120 C114,113 117,109 121,108 C122,114 119,118 114,120 Z"/>
+      <path class="paper" d="M124,119 C125,112 128,108 132,108 C132,114 129,118 124,119 Z"/>
+      <path class="paper" d="M134,121 C136,115 139,112 143,112 C142,118 139,121 134,121 Z"/>
+      <path class="paper" d="M120,121 C119,127 121,132 125,134 C126,128 124,124 120,121 Z"/>
+      <path class="paper" d="M131,122 C131,128 133,132 137,134 C137,128 135,124 131,122 Z"/>
+      <path class="paper" d="M109,82 C114,78 118,78 121,80 C117,85 113,86 109,82 Z"/>
+      <path class="paper" d="M110,73 C114,68 118,67 121,69 C118,74 114,76 110,73 Z"/>
+      <path class="paper" d="M106,96 C110,92 115,92 118,94 C114,99 110,99 106,96 Z"/>
+      <path class="paper" d="M111,70 C110,64 112,60 115,58 C117,63 115,67 111,70 Z"/>
+      <path class="thin" d="M103,38 C101,28 97,20 92,13 M106,38 C107,28 109,20 114,12"/>
+      <path class="paper" d="M99,41 C104,35 111,38 111,45 C107,48 101,47 99,41 Z"/>
+      <path class="paper" d="M103,46 C111,50 112,70 106,85 C102,91 94,91 92,85 C90,70 94,52 103,46 Z"/>
+      <path class="thin" d="M100,49 C102,62 101,75 97,87"/>
+      <ellipse class="lit" cx="96" cy="94" rx="7" ry="9"/>
+      <path class="thin" d="M90,92 C94,94 99,94 103,92 M90,98 C94,100 99,100 102,98"/>
+      <path class="thin" d="M104,62 L109,64 L112,63 M105,72 L110,75 L111,79 M103,81 L107,86 L106,90"/>` },
+};
+function drawSpecimens(){
+  document.querySelectorAll('.specimen').forEach(el=>{
+    const s = SPEC[el.dataset.specimen]; if(!s) return;
+    el.innerHTML = `<svg viewBox="0 0 200 200" aria-hidden="true">
+        ${s.body}<g>${s.half}</g><g transform="translate(200,0) scale(-1,1)">${s.half}</g></svg>
+      <div class="cap">${s.cap}</div>`;
+  });
+}
+
+/* =====================================================================
+   FIBONACCI SPIRAL NAVIGATION
+   ===================================================================== */
+const U = 10; // one unit of the 13 × 8 golden rectangle
+const SQUARES = [ // [page, x, y, side, arc]
+  ["here",      0, 0, 8, "M0,80 A80,80 0 0 1 80,0"],
+  ["writing",   8, 0, 5, "M80,0 A50,50 0 0 1 130,50"],
+  ["elsewhere",10, 5, 3, "M130,50 A30,30 0 0 1 100,80"],
+  ["listening", 8, 6, 2, "M100,80 A20,20 0 0 1 80,60"],
+  ["now",       8, 5, 1, "M80,60 A10,10 0 0 1 90,50"],
+  ["play",      9, 5, 1, "M90,50 A10,10 0 0 1 100,60"],
+];
+function drawSpiral(){
+  // an engraved plate: black ink on cream, the spiral shaded with fine parallel arcs
+  const svg = document.getElementById('spiral');
+  const GEO = { here:[80,80,180,270], writing:[80,50,270,360], elsewhere:[100,50,0,90], listening:[100,60,90,180], now:[90,60,180,270], play:[90,60,270,360] };
+  const LBL = {
+    here:      { x: 40,   y: 43,   fs: 9,   a: 'middle' },
+    writing:   { x: 105,  y: 27.5, fs: 6.4, a: 'middle' },
+    elsewhere: { x: 115,  y: 67,   fs: 4.6, a: 'middle' },
+    listening: { x: 90,   y: 71.3, fs: 3.7, a: 'middle' },
+    now:       { x: 78.6, y: 56.3, fs: 3.6, a: 'end',    t: 'now →' },
+    play:      { x: 95,   y: 47.6, fs: 3.6, a: 'middle', t: 'play ↓' },
+  };
+  const arc = (cx,cy,r,a0,a1,n) => { let d=''; for(let i=0;i<=n;i++){ const t=(a0+(a1-a0)*i/n)*Math.PI/180; d += (i?'L':'M')+(cx+r*Math.cos(t)).toFixed(2)+','+(cy+r*Math.sin(t)).toFixed(2); } return d; };
+  let shade = '', spiral = '';
+  for (const [p,, , s] of SQUARES) {
+    const [cx,cy,a0,a1] = GEO[p], R = s*U, n = Math.min(9, Math.round(s*1.4)+3), gap = Math.max(.4, R/30), seg = Math.max(10, s*12);
+    for (let i = 1; i <= n; i++) { const r = R - i*gap; if (r <= .5) break;
+      shade += `<path d="${arc(cx,cy,r,a0,a1,seg)}" stroke-width="${(.22*(1-i/(n+1))).toFixed(3)}"/>`; }
+    spiral += arc(cx,cy,R,a0,a1,seg).replace(spiral ? /^M/ : /^$/, spiral ? 'L' : '');
+  }
+  let links = '';
+  for (const [p,x,y,s] of SQUARES){
+    const L = LBL[p];
+    links += `<a href="#/${p==='here'?'':p}" data-nav="${p}"><title>${p}</title>
+          <rect x="${x*U}" y="${y*U}" width="${s*U}" height="${s*U}"/>
+          ${s>1?`<text class="fib" x="${x*U+1.6}" y="${y*U+3.6}" font-size="2.6">${s}</text>`:''}
+          <text ${L.t?'class="out"':''} x="${L.x}" y="${L.y}" text-anchor="${L.a}" font-size="${L.fs}">${L.t||p}</text></a>`;
+  }
+  svg.setAttribute('viewBox','-4 -4 138 88');
+  svg.innerHTML = `
+    <rect class="plate" x="-4" y="-4" width="138" height="88"/>
+    <rect class="frame" x="-2.4" y="-2.4" width="134.8" height="84.8"/>
+    <g class="shade">${shade}</g>
+    ${links}
+    <path class="arc" d="${spiral}"/>`;
+  document.getElementById('textnav').innerHTML = SQUARES.map(([p])=>`<a href="#/${p==='here'?'':p}" data-nav="${p}">${p}</a>`).join('<span class="sep">·</span>');
+}
+
+/* =====================================================================
+   PAGES
+   ===================================================================== */
+const fmtDate = d => new Date(d+"T12:00:00").toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+
+function renderWriting(sub){
+  const el = document.getElementById('writing');
+  const post = POSTS.find(p=>p.slug===sub);
+  if(post){
+    el.innerHTML = `<article class="post"><p class="small"><a href="#/writing/${post.kind}">← ${post.kind}</a></p>
+      <h1>${post.title}</h1><div class="byline">${fmtDate(post.date)} · ${post.kind}</div>${post.body}</article>`;
+    return;
+  }
+  const kind = (sub==="science"||sub==="personal") ? sub : "all";
+  const list = POSTS.filter(p=>kind==="all"||p.kind===kind).sort((a,b)=>b.date.localeCompare(a.date));
+  el.innerHTML = `<div class="tabs">
+      <a href="#/writing" class="${kind==='all'?'on':''}">everything</a>
+      <a href="#/writing/science" class="${kind==='science'?'on':''}">science</a>
+      <a href="#/writing/personal" class="${kind==='personal'?'on':''}">personal</a></div>` +
+    (list.length ? `<ul class="posts">${list.map(p=>`<li><span class="d">${fmtDate(p.date)}</span>
+        <span><a href="#/writing/${p.slug}">${p.title}</a>${kind==='all'?`<span class="k">${p.kind}</span>`:''}</span></li>`).join('')}</ul>`
+      : `<p class="dim"><i>Nothing here yet. Soon.</i></p>`);
+}
+
+let map = null;
+function renderMap(){
+  const been = PLACES.filter(p=>p.status==="been"), next = PLACES.filter(p=>p.status==="next");
+  const li = p => `<li>${p.name} <span>${p.country}${p.note?' · '+p.note:''}</span></li>`;
+  document.getElementById('beenList').innerHTML = been.map(li).join('');
+  document.getElementById('nextList').innerHTML = next.length ? next.map(li).join('') : `<li><span><i>to be decided</i></span></li>`;
+  if(typeof L === 'undefined'){ document.getElementById('map').innerHTML = '<p class="dim" style="padding:16px"><i>(the map needs an internet connection)</i></p>'; return; }
+  if(!map){
+    map = L.map('map',{scrollWheelZoom:false, worldCopyJump:true}).setView([44,22],3);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png',{
+      attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+      subdomains:'abcd', maxZoom:12 }).addTo(map);
+    for(const p of PLACES){
+      const been = p.status==="been";
+      L.circleMarker([p.lat,p.lon],{radius:5,weight:1.5,color:been?'#8a2a1c':'#1d1c19',fillColor:'#8a2a1c',fillOpacity:been?0.9:0})
+        .bindTooltip(`${p.name}${p.note?' · <i>'+p.note+'</i>':''}`).addTo(map);
+    }
+  }
+  setTimeout(()=>map.invalidateSize(),50);
+}
+
+function renderListening(){
+  const [cur,...old] = PICKS;
+  document.getElementById('pick').innerHTML = cur ? `<div class="pick">
+      <div class="when">week of ${fmtDate(cur.date)}</div>
+      <div class="t">${cur.link?`<a href="${cur.link}">${cur.title}</a>`:cur.title}</div>
+      <div class="a">${cur.artist}${cur.album?', <i>'+cur.album+'</i>':''}</div>
+      ${cur.note?`<p class="note">${cur.note}</p>`:''}</div>` : '';
+  document.getElementById('pickArchive').innerHTML = old.length
+    ? old.map(p=>`<li><span class="d">${fmtDate(p.date)}</span><span>${p.link?`<a href="${p.link}">${p.title}</a>`:p.title}
+        <span class="k">${p.artist}</span></span></li>`).join('')
+    : `<li><span class="dim"><i>This is the first one.</i></span></li>`;
+}
+
+function renderNow(){
+  document.getElementById('nowDate').textContent = `Updated ${NOW.updated}.`;
+  document.getElementById('nowList').innerHTML = NOW.items.map(t=>`<li>${t}</li>`).join('');
+  document.getElementById('nowFact').innerHTML = NOW.fact;
+}
+
+const TITLES = {here:"Fatih Ağırakar", writing:"Writing · Fatih Ağırakar", elsewhere:"Elsewhere · Fatih Ağırakar",
+                listening:"Listening · Fatih Ağırakar", now:"Now · Fatih Ağırakar", play:"Fly south · Fatih Ağırakar"};
+function route(){
+  const parts = location.hash.replace(/^#\/?/,'').split('/');
+  let page = parts[0] || "here";
+  if(!TITLES[page]) page = "here";
+  document.querySelectorAll('.page').forEach(s=>s.classList.toggle('on', s.dataset.page===page));
+  document.querySelectorAll('[data-nav]').forEach(a=>a.classList.toggle('on', a.dataset.nav===page));
+  document.title = TITLES[page];
+  document.body.classList.toggle('inner', page!=='here');
+  if(page==="writing") renderWriting(parts[1]);
+  if(page==="elsewhere") renderMap();
+  if(page==="play" && window.__flyRedraw) setTimeout(window.__flyRedraw,0);
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
+
+drawSpiral(); drawSpecimens(); renderListening(); renderNow();
+/* ================= FLY SOUTH: a swallow's autumn migration ================= */
+(() => {
+  const c = document.getElementById('fly'), ctx = c.getContext('2d');
+  const over = document.getElementById('flyOver'), bestEl = document.getElementById('flyBest');
+  const W = 640, H = 440;          // logical canvas size
+  const BY = 130;                  // swallow's screen y (north is up; we fly down the map)
+  const PXKM = 1.6;                // pixels per km of route
+  const TOTAL = 7400;              // km, Bursa to the Highveld (game route)
+  const DAY = 1150;                // frames per day
+  const INK = '#1d1c19', RED = '#8a2a1c', SOFT = '#55524a', SERIF = '"Newsreader", Georgia, serif';
+
+  const DIFF = {
+    easy:   { drain: 0.8,  falcon: 0.7, storm: 0.7, name: 'easy',   dive: 6.6, windup: 26, retries: 0 },
+    normal: { drain: 1.0,  falcon: 1.0, storm: 1.0, name: 'normal', dive: 7.6, windup: 20, retries: 1 },
+    hard:   { drain: 1.22, falcon: 1.3, storm: 1.4, name: 'hard',   dive: 8.6, windup: 15, retries: 2 },
+  };
+
+  const BIOMES = [
+    { name:'Anatolia',          from:0,    bg:'#f5f1e4', bug:1/30,  drain:1.0, deco:'fields', roost:true,  wasp:1/420, dragon:1/520 },
+    { name:'the Mediterranean', from:650,  bg:'#e9eeee', bug:0,     drain:1.1, deco:'waves',  storm:1/240, falcon:1/380, sea:true },
+    { name:'the Nile delta',    from:1250, bg:'#edf0df', bug:1/18,  drain:1.0, deco:'reeds',  roost:true,  dragon:1/200, fireflies:true },
+    { name:'the Sahara',        from:1650, bg:'#f7eed6', bug:1/180, drain:1.7, deco:'dunes',  wind:true,   falcon:1/1100, desert:true },
+    { name:'the Sahel',         from:3500, bg:'#f3eed9', bug:1/45,  drain:1.1, deco:'acacia', roost:true,  wasp:1/260, dragon:1/520, fireflies:true },
+    { name:'the Congo basin',   from:4300, bg:'#e6ebdb', bug:1/24,  drain:1.0, deco:'forest', storm:1/150, roost:true, dragon:1/220, wasp:1/320, fireflies:true },
+    { name:'the Highveld',      from:5900, bg:'#f1efe0', bug:1/36,  drain:1.0, deco:'grass',  roost:true,  dragon:1/400 },
+  ];
+  const biomeAt = km => { let b = BIOMES[0]; for (const x of BIOMES) if (km >= x.from) b = x; return b; };
+
+  // ---------- real geography for the mini-map (lon, lat; simplified by hand)
+  const LAND = [
+    // Africa (with Sinai)
+    [[-5.8,35.8],[3,36.8],[10.2,37],[10.1,33.9],[13.2,32.9],[16.6,31.2],[20,32.1],[24,32.1],[29.9,31.2],[32.3,31.3],[33.8,31.1],[34.25,31.3],
+     [34.9,29.5],[34.3,27.9],[33.6,28.2],[32.5,30],[33.8,27.2],[35.5,23.9],[37.2,19.6],[39.4,15.6],[43.1,11.6],[51.3,11.8],[45.3,2],[39.7,-4],
+     [39.3,-6.8],[40.5,-10.5],[40.7,-15],[34.8,-19.8],[32.6,-25.9],[31,-29.9],[25.6,-34],[20,-34.8],[18.4,-33.9],[17,-29],[15.2,-26.6],
+     [14.5,-22.9],[11.8,-17.2],[13.2,-8.8],[12.2,-6],[9.3,-0.7],[9.7,4],[8,4.5],[3.4,6.4],[-0.2,5.6],[-4,5.3],[-10.8,6.3],[-13.2,8.5],
+     [-15.6,11.9],[-17.4,14.7],[-16,18.1],[-17,20.8],[-14.5,26],[-9.6,30.4],[-7.6,33.6],[-6.8,34]],
+    // Eurasia + Arabia (closed along the top and right edges of the map)
+    [[-4.5,48],[60,48],[60,22.5],[59.8,22.5],[57,18.8],[54,17],[49,14.5],[45,12.8],[43.4,12.7],[42.5,16.5],[39.2,21.5],[37.5,24.5],[35.3,28],
+     [35,29.5],[34.9,29.5],[34.25,31.3],[34.8,32.1],[35,32.8],[35.5,33.9],[35.8,35.5],[36.2,36.6],[34.6,36.8],[30.7,36.9],[29.1,36.6],
+     [27.4,37],[26.8,38.4],[26.4,40.1],[22.9,40.6],[23.7,38],[22.4,36.4],[21.1,37.8],[19.4,40.4],[16.4,43.5],[12.3,45.4],[13.5,43.6],
+     [16.9,41.1],[18.5,40.1],[17.2,40.4],[16.1,38],[15.6,38.1],[14.3,40.8],[12.3,41.8],[8.9,44.4],[5.4,43.3],[2.2,41.4],[-0.4,39.5],
+     [-1,37.6],[-5.4,36.1],[-6.3,36.5],[-9.1,38.7],[-8.6,41.1],[-9.3,43],[-8,43.7],[-3,43.4],[-1.3,46.5],[-2.5,47.3]],
+    [[32.3,35.1],[34.6,35.7],[33.9,34.6],[32.6,34.7]],                 // Cyprus
+    [[23.5,35.5],[26.3,35.2],[24.5,34.9]],                             // Crete
+    [[12.4,38.1],[15.6,38.3],[15.1,36.7]],                             // Sicily
+    [[8.2,41.1],[9.8,41.1],[9.6,39.1],[8.4,39]],                       // Sardinia
+    [[8.6,43],[9.5,42.8],[9.2,41.4],[8.6,41.9]],                       // Corsica
+    [[49.3,-12],[50.5,-15.5],[47.1,-25],[44,-24.5],[43.3,-22],[44.5,-16.2],[47,-15.5]], // Madagascar
+  ];
+  const WATER = [
+    [[29,41.2],[27.5,42.5],[27.9,43.2],[28.6,44.2],[30.7,46.5],[32.5,45.4],[33.5,44.5],[36.5,45.2],[37.8,44.7],[39.7,43.6],[41.6,41.6],
+     [39.7,41],[36.3,41.3],[35.1,42],[31.8,41.5]],                                          // Black Sea
+    [[47.5,43],[48.5,41.8],[49.5,40.3],[49,37.5],[51,36.8],[54,37.5],[53,40],[52,42],[51,44],[53,45],[51,47],[49,46.5]], // Caspian
+    [[48,29.4],[48.5,30],[50.3,29.5],[51.3,27.9],[52.6,27.3],[54.5,26.5],[56.3,27],[56.4,26.2],[55.5,25.5],[54,24.2],[52,24],
+     [51.5,25.3],[50.8,24.8],[50.1,26.1],[49.5,27.2],[48.5,28.4]],                          // Persian Gulf
+  ];
+  const ROUTE = [[0,29.06,40.19],[650,30.7,36.9],[1250,31.2,31.3],[1650,31.3,27.2],[3500,31.5,12.5],[4300,28.5,4.5],[5900,27.5,-12.5],[7400,28.0,-26.2]];
+  const routeAt = km => {
+    for (let i = 1; i < ROUTE.length; i++) if (km <= ROUTE[i][0] || i === ROUTE.length - 1) {
+      const [k0, a0, b0] = ROUTE[i - 1], [k1, a1, b1] = ROUTE[i], t = Math.max(0, Math.min(1, (km - k0) / (k1 - k0)));
+      return [a0 + (a1 - a0) * t, b0 + (b1 - b0) * t];
+    }
+  };
+  const MM = { x: W - 128, y: H - 158, w: 116, h: 125 };
+  const mmP = ([lon, lat]) => [MM.x + (lon + 20) / 80 * MM.w, MM.y + (48 - lat) / 86 * MM.h];
+
+  // ---------- scenery (seeded, identical on every flight)
+  let seed = 7; const srand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const DECO = [];
+  for (let km = 0; km < TOTAL + 300; km += 7) {
+    const b = biomeAt(km);
+    const n = b.deco === 'forest' ? 3 : b.deco === 'waves' ? 2 : 1;
+    for (let i = 0; i < n; i++) if (srand() < 0.75) DECO.push({ km: km + srand() * 7, x: srand() * W, t: b.deco, r: srand() });
+  }
+
+  // ---------- records (kept in this browser only)
+  let REC = {};
+  try { REC = JSON.parse(localStorage.getItem('flysouth.v1') || '{}'); } catch (e) { REC = {}; }
+  const saveRec = () => { try { localStorage.setItem('flysouth.v1', JSON.stringify(REC)); } catch (e) {} };
+
+  let S, frame = 0, targetX = W / 2, keys = {}, raf = null, diff = 'normal';
+
+  const SLOTS = [[-30, -26], [30, -22], [-54, 6], [52, 10], [0, -48]];
+  function reset() {
+    S = { state: 'ready', dist: 0, t: 0, x: W / 2, vx: 0, energy: 75, bugs: [], storms: [], roosts: [], falcons: [], puffs: [], toasts: [],
+          flock: SLOTS.map(([ox, oy]) => ({ x: W / 2 + ox, y: BY + oy, ox, oy, ph: Math.random() * 6 })),
+          caught: 0, wind: 0, stun: 0, weather: 'clear', wTimer: 500, speed: 1.4, lost: 0 };
+    targetX = W / 2;
+  }
+
+  // ---------- time of day
+  const phase = () => (0.1 + S.t / DAY) % 1;
+  const dayNo = () => Math.floor(0.1 + S.t / DAY) + 1;
+  function night() { const p = phase(); if (p < 0.62) return 0; if (p < 0.72) return (p - 0.62) / 0.1; if (p < 0.9) return 1; return 1 - (p - 0.9) / 0.1; }
+  function timeLabel() { const p = phase(); return p < 0.62 ? 'day' : p < 0.72 ? 'dusk' : p < 0.9 ? 'night' : 'dawn'; }
+
+  // ---------- helpers
+  function fit() {
+    const r = c.getBoundingClientRect(); if (!r.width) return false;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr);
+    ctx.setTransform(c.width / W, 0, 0, c.height / H, 0, 0);
+    return true;
+  }
+  const yOf = km => BY + (km - S.dist) * PXKM;
+  const toast = text => S.toasts.push({ text, a: 1 });
+  const newFalcon = retries => ({ x: 60 + Math.random() * (W - 120), y: H + 30, vx: 0, vy: -1, warn: 75, mode: 'stalk', t: 0, retries });
+
+  // ---------- drawing
+  function drawDeco(d, y) {
+    ctx.save(); ctx.translate(d.x, y); ctx.strokeStyle = 'rgba(29,28,25,.28)'; ctx.fillStyle = 'rgba(29,28,25,.22)'; ctx.lineWidth = 1;
+    ctx.beginPath();
+    switch (d.t) {
+      case 'fields': { const a = d.r * 0.6 - 0.3; for (let i = 0; i < 3; i++) { ctx.moveTo(-8 + i * 5, -5); ctx.lineTo(-8 + i * 5 + a * 10, 6); } break; }
+      case 'waves':  ctx.moveTo(-9, 0); ctx.quadraticCurveTo(-4.5, -4, 0, 0); ctx.quadraticCurveTo(4.5, 4, 9, 0); break;
+      case 'reeds':  for (let i = -2; i <= 2; i++) { ctx.moveTo(i * 3, 5); ctx.quadraticCurveTo(i * 3, -2, i * 4 + 2, -7); } break;
+      case 'dunes':  ctx.moveTo(-14, 3); ctx.quadraticCurveTo(0, -6, 14, 3); ctx.stroke(); ctx.beginPath();
+                     for (let i = 0; i < 5; i++) { ctx.moveTo(-8 + i * 4 + 0.6, 6 + (i % 2) * 2); ctx.arc(-8 + i * 4, 6 + (i % 2) * 2, .6, 0, 7); } ctx.fill(); ctx.restore(); return;
+      case 'acacia': ctx.moveTo(0, 8); ctx.lineTo(0, -2); ctx.moveTo(0, 0); ctx.lineTo(-4, -4); ctx.moveTo(0, 0); ctx.lineTo(4, -4); ctx.stroke();
+                     ctx.beginPath(); ctx.ellipse(0, -6, 11, 3, 0, 0, 7); break;
+      case 'forest': ctx.arc(0, 0, 4 + d.r * 4, 0, 7); break;
+      case 'grass':  ctx.moveTo(-3, 4); ctx.lineTo(-5, -3); ctx.moveTo(0, 4); ctx.lineTo(0, -5); ctx.moveTo(3, 4); ctx.lineTo(5, -3); break;
+    }
+    ctx.stroke(); ctx.restore();
+  }
+
+  function drawWorld() {
+    const k0 = S.dist - BY / PXKM, k1 = S.dist + (H - BY) / PXKM;
+    BIOMES.forEach((b, i) => {
+      const end = i < BIOMES.length - 1 ? BIOMES[i + 1].from : TOTAL + 1000;
+      if (end < k0 || b.from > k1) return;
+      const y0 = Math.max(0, yOf(b.from)), y1 = Math.min(H, yOf(end));
+      ctx.fillStyle = b.bg; ctx.fillRect(0, y0, W, y1 - y0);
+    });
+    if (k1 > 1150 && k0 < 1800) { // the Nile
+      ctx.beginPath(); ctx.strokeStyle = 'rgba(70,100,120,.45)'; ctx.lineWidth = 2;
+      for (let km = Math.max(k0, 1180); km <= Math.min(k1, 1780); km += 4) {
+        const x = 470 + 26 * Math.sin(km / 45) + (km - 1180) * 0.05, y = yOf(km);
+        km === Math.max(k0, 1180) ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+    for (const d of DECO) if (d.km > k0 - 10 && d.km < k1 + 10) drawDeco(d, yOf(d.km));
+    BIOMES.forEach(b => {
+      const y = yOf(b.from); if (y < -20 || y > H + 20 || b.from === 0) return;
+      ctx.strokeStyle = 'rgba(29,28,25,.25)'; ctx.lineWidth = 1; ctx.setLineDash([3, 5]); ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(29,28,25,.55)'; ctx.font = `italic 15px ${SERIF}`; ctx.fillText(b.name, 14, y + 20);
+    });
+    const yd = yOf(TOTAL);
+    if (yd > -30 && yd < H + 30) {
+      ctx.strokeStyle = RED; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(W / 2, yd, 16, 0, 7); ctx.stroke();
+      ctx.beginPath(); ctx.arc(W / 2, yd, 3, 0, 7); ctx.fillStyle = RED; ctx.fill();
+      ctx.font = `italic 15px ${SERIF}`; ctx.fillText('winter quarters', W / 2 + 24, yd + 5);
+    }
+  }
+
+  function drawWeatherUnder() {
+    if (biomeAt(S.dist).wind) { // sand streaks
+      ctx.strokeStyle = 'rgba(140,110,60,.25)'; ctx.lineWidth = 1; const sg = Math.sign(S.wind || 1);
+      for (let i = 0; i < 14; i++) {
+        const y = (i * 37 + frame * 0.7) % H, x = ((i * 113 + frame * 3 * sg) % (W + 80) + W + 80) % (W + 80) - 40;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 26 * sg, y); ctx.stroke();
+      }
+    }
+    if (S.weather === 'tailwind' || S.weather === 'headwind') {
+      ctx.strokeStyle = 'rgba(29,28,25,.12)'; ctx.lineWidth = 1; const dir = S.weather === 'tailwind' ? -1 : 1;
+      for (let i = 0; i < 10; i++) {
+        const x = (i * 71) % W + 20, y = ((i * 53 + frame * 4 * dir) % H + H) % H;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 22); ctx.stroke();
+      }
+    }
+  }
+  function drawWeatherOver() {
+    if (S.weather === 'rain') {
+      ctx.strokeStyle = 'rgba(60,70,90,.28)'; ctx.lineWidth = 1;
+      for (let i = 0; i < 70; i++) {
+        const x = (i * 97 + frame * 1.5) % W, y = (i * 61 + frame * 9) % H;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 3, y + 11); ctx.stroke();
+      }
+    }
+    if (S.weather === 'fog') {
+      const g = ctx.createRadialGradient(S.x, BY, 30, S.x, BY, 260);
+      g.addColorStop(0, 'rgba(245,245,240,0)'); g.addColorStop(1, 'rgba(245,245,240,.82)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    }
+  }
+
+  function drawInsect(g) {
+    const y = yOf(g.km); if (y < -12 || y > H + 12) return;
+    ctx.save(); ctx.translate(g.x, y);
+    const flap = Math.sin(frame * 0.9 + g.ph);
+    if (g.type === 'fly') {
+      ctx.strokeStyle = INK; ctx.lineWidth = .8;
+      ctx.beginPath(); ctx.ellipse(-3.2, -1.2, 3, 1.5 + flap * .45, -0.5, 0, 7); ctx.ellipse(3.2, -1.2, 3, 1.5 - flap * .45, 0.5, 0, 7); ctx.stroke();
+      ctx.fillStyle = INK; ctx.beginPath(); ctx.ellipse(0, 0, 1.4, 2.8, 0, 0, 7); ctx.fill();
+    } else if (g.type === 'dragon') {
+      ctx.rotate(Math.sin(frame * 0.05 + g.ph) * 0.4);
+      ctx.strokeStyle = 'rgba(40,80,110,.85)'; ctx.lineWidth = .9;
+      for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(8 * s, -3, 8, 2 + flap * .5, 0.15 * s, 0, 7); ctx.ellipse(7 * s, 2, 7, 1.8 - flap * .5, -0.15 * s, 0, 7); ctx.stroke(); }
+      ctx.fillStyle = '#2f5d74'; ctx.beginPath(); ctx.ellipse(0, -4, 2.2, 2.4, 0, 0, 7); ctx.fill();
+      ctx.fillRect(-1, -2, 2, 16);
+    } else if (g.type === 'wasp') {
+      ctx.strokeStyle = INK; ctx.lineWidth = .8;
+      ctx.beginPath(); ctx.ellipse(-3, -1.5, 3, 1.4 + flap * .4, -0.4, 0, 7); ctx.ellipse(3, -1.5, 3, 1.4 - flap * .4, 0.4, 0, 7); ctx.stroke();
+      ctx.fillStyle = '#d9a72b'; ctx.beginPath(); ctx.ellipse(0, 1.5, 2.3, 4.2, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = INK; ctx.fillRect(-2.3, 0.4, 4.6, 1); ctx.fillRect(-2.1, 2.6, 4.2, 1); ctx.beginPath(); ctx.arc(0, -3.2, 1.6, 0, 7); ctx.fill();
+    } else if (g.type === 'firefly') {
+      const a = 0.55 + 0.45 * Math.sin(frame * 0.12 + g.ph);
+      const gl = ctx.createRadialGradient(0, 0, 0, 0, 0, 12); gl.addColorStop(0, `rgba(246,214,110,${a})`); gl.addColorStop(1, 'rgba(246,214,110,0)');
+      ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(0, 0, 12, 0, 7); ctx.fill();
+      ctx.fillStyle = `rgba(255,240,180,${0.6 + 0.4 * a})`; ctx.beginPath(); ctx.arc(0, 0, 1.8, 0, 7); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawStorm(s) {
+    const y = yOf(s.km); if (y < -s.r - 10 || y > H + s.r + 10) return;
+    ctx.save(); ctx.translate(s.x, y); ctx.rotate(frame * 0.02 * s.dir);
+    ctx.strokeStyle = 'rgba(55,60,75,.38)'; ctx.lineWidth = 1.1;
+    for (let arm = 0; arm < 3; arm++) {
+      ctx.beginPath();
+      for (let t = 0; t < 1; t += 0.02) {
+        const a = arm * 2.094 + t * 5.5 * s.dir, rr = 4 + t * s.r;
+        t ? ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawRoost(r) {
+    const y = yOf(r.km); if (y < -30 || y > H + 30) return;
+    ctx.save(); ctx.translate(r.x, y);
+    ctx.strokeStyle = r.used ? 'rgba(29,28,25,.25)' : 'rgba(29,28,25,.7)'; ctx.lineWidth = 1;
+    ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.ellipse(0, 0, 24, 14, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+    ctx.beginPath();
+    for (let i = -4; i <= 4; i++) { const h = 10 + (i * 7 % 5); ctx.moveTo(i * 4, 7); ctx.quadraticCurveTo(i * 4 + 1, 0, i * 4 + 3, -h); }
+    ctx.stroke();
+    if (!r.used) { ctx.fillStyle = 'rgba(29,28,25,.6)'; ctx.font = `italic 12px ${SERIF}`; ctx.fillText('reeds', 27, 4); }
+    ctx.restore();
+  }
+
+  function drawBird(x, y, scale, color, ang, flapPh, kind) {
+    const span = 0.78 + 0.22 * Math.sin(frame * 0.32 + flapPh);
+    ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.scale(scale, scale);
+    ctx.fillStyle = color;
+    if (kind === 'falcon' || kind === 'stoop') {
+      const span2 = kind === 'stoop' ? 0.42 : span;
+      for (const s of [-1, 1]) {
+        ctx.beginPath(); ctx.moveTo(4 * s, 4);
+        ctx.quadraticCurveTo(18 * s * span2, 6, 34 * s * span2, -4 - (kind === 'stoop' ? 14 : 0));
+        ctx.quadraticCurveTo(18 * s * span2, -3, 4 * s, -6); ctx.closePath(); ctx.fill();
+      }
+      ctx.beginPath(); ctx.moveTo(-4, -8); ctx.lineTo(-6, -24); ctx.lineTo(6, -24); ctx.lineTo(4, -8); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(0, -1, 5.5, 12, 0, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, 11, 5, 0, 7); ctx.fill();
+      ctx.fillStyle = '#e8dcc0'; ctx.beginPath(); ctx.arc(0, 14, 1.6, 0, 7); ctx.fill();
+    } else {
+      for (const s of [-1, 1]) {
+        ctx.beginPath(); ctx.moveTo(3 * s, 3);
+        ctx.quadraticCurveTo(15 * s * span, 4, 28 * s * span, -11);
+        ctx.quadraticCurveTo(15 * s * span, -2, 3 * s, -5); ctx.closePath(); ctx.fill();
+      }
+      ctx.beginPath(); ctx.moveTo(-3, -9); ctx.lineTo(-8, -29); ctx.lineTo(0, -15); ctx.lineTo(8, -29); ctx.lineTo(3, -9); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(0, -2, 4, 11, 0, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, 9, 4.2, 0, 7); ctx.fill();
+      if (kind === 'me') { ctx.fillStyle = RED; ctx.beginPath(); ctx.arc(0, 12, 1.8, 0, 7); ctx.fill(); }
+    }
+    ctx.restore();
+  }
+
+  function drawNight() {
+    const n = night(); if (n <= 0) return;
+    const g = ctx.createRadialGradient(S.x, BY, 20, S.x, BY, 300);
+    g.addColorStop(0, `rgba(18,22,40,${0.12 * n})`); g.addColorStop(1, `rgba(18,22,40,${0.58 * n})`);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    // a few stars
+    ctx.fillStyle = `rgba(255,255,255,${0.5 * n})`;
+    for (let i = 0; i < 26; i++) { ctx.beginPath(); ctx.arc((i * 151) % W, (i * 89) % (H - 60) + 40, 0.8, 0, 7); ctx.fill(); }
+  }
+
+  function drawMiniMap() {
+    ctx.save();
+    ctx.fillStyle = 'rgba(244,246,245,.94)'; ctx.fillRect(MM.x - 4, MM.y - 4, MM.w + 8, MM.h + 8);
+    ctx.strokeStyle = 'rgba(29,28,25,.25)'; ctx.lineWidth = 1; ctx.strokeRect(MM.x - 4.5, MM.y - 4.5, MM.w + 9, MM.h + 9);
+    ctx.beginPath(); ctx.rect(MM.x, MM.y, MM.w, MM.h); ctx.clip();
+    const poly = pts => { ctx.beginPath(); pts.forEach((p, i) => { const [x, y] = mmP(p); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.closePath(); };
+    ctx.fillStyle = '#ebe5d3'; ctx.strokeStyle = 'rgba(29,28,25,.45)'; ctx.lineWidth = .6;
+    LAND.forEach(p => { poly(p); ctx.fill(); ctx.stroke(); });
+    ctx.fillStyle = 'rgba(244,246,245,1)'; WATER.forEach(p => { poly(p); ctx.fill(); ctx.stroke(); });
+    // planned route, flown part, position
+    ctx.setLineDash([2, 2]); ctx.strokeStyle = 'rgba(138,42,28,.5)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ROUTE.forEach(([, lo, la], i) => { const [x, y] = mmP([lo, la]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle = RED; ctx.lineWidth = 1.4; ctx.beginPath();
+    for (let k = 0; k <= Math.min(S.dist, TOTAL); k += 50) { const [x, y] = mmP(routeAt(k)); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+    const [px, py] = mmP(routeAt(Math.min(S.dist, TOTAL))); ctx.lineTo(px, py); ctx.stroke();
+    ctx.fillStyle = RED; ctx.beginPath(); ctx.arc(px, py, 2.6, 0, 7); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawHUD() {
+    const b = biomeAt(S.dist), left = Math.max(0, Math.round(TOTAL - S.dist));
+    ctx.fillStyle = 'rgba(251,250,246,.9)'; ctx.fillRect(0, 0, W, 30);
+    ctx.strokeStyle = 'rgba(29,28,25,.15)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, 30.5); ctx.lineTo(W, 30.5); ctx.stroke();
+    ctx.fillStyle = SOFT; ctx.font = `italic 15px ${SERIF}`;
+    const wx = S.weather === 'clear' ? '' : ` · ${S.weather}`;
+    ctx.fillText(`${b.name} · day ${dayNo()}, ${timeLabel()}${wx}`, 12, 20);
+    ctx.font = `15px ${SERIF}`; ctx.textAlign = 'right';
+    ctx.fillText(`${left.toLocaleString('en')} km to go`, W - 214, 20); ctx.textAlign = 'left';
+    const ex = W - 140, ew = 124, e = Math.max(0, S.energy) / 100;
+    ctx.fillText('strength', ex - 62, 20);
+    ctx.strokeStyle = 'rgba(29,28,25,.25)'; ctx.beginPath(); ctx.moveTo(ex, 15.5); ctx.lineTo(ex + ew, 15.5); ctx.stroke();
+    ctx.strokeStyle = e < 0.25 ? RED : INK; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(ex, 15.5); ctx.lineTo(ex + ew * e, 15.5); ctx.stroke();
+    // bottom line: flock + insects + progress
+    ctx.fillStyle = 'rgba(251,250,246,.85)'; ctx.fillRect(0, H - 26, W - 140, 26);
+    ctx.fillStyle = SOFT; ctx.font = `14px ${SERIF}`;
+    const near = S.flock.filter(f => Math.hypot(f.x - S.x, f.y - BY) < 75).length;
+    ctx.fillText(`flock ${S.flock.length}${near >= 2 ? ' · drafting' : ''} · ${S.caught} insects`, 12, H - 9);
+    ctx.strokeStyle = 'rgba(29,28,25,.2)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(250, H - 13); ctx.lineTo(W - 152, H - 13); ctx.stroke();
+    ctx.fillStyle = RED; ctx.beginPath(); ctx.arc(250 + (W - 402) * Math.min(1, S.dist / TOTAL), H - 13, 3, 0, 7); ctx.fill();
+    // toasts
+    let ty = 54;
+    for (const t of S.toasts) {
+      ctx.font = `italic 16px ${SERIF}`; ctx.textAlign = 'center';
+      ctx.fillStyle = `rgba(251,250,246,${0.8 * t.a})`; const w = ctx.measureText(t.text).width + 18; ctx.fillRect(W / 2 - w / 2, ty - 15, w, 22);
+      ctx.fillStyle = `rgba(138,42,28,${t.a})`; ctx.fillText(t.text, W / 2, ty); ctx.textAlign = 'left'; ty += 24;
+    }
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    drawWorld();
+    drawWeatherUnder();
+    S.roosts.forEach(drawRoost);
+    S.storms.forEach(drawStorm);
+    S.bugs.filter(g => g.type !== 'firefly').forEach(drawInsect);
+    for (const p of S.puffs) { ctx.strokeStyle = p.c || `rgba(138,42,28,${p.a})`; ctx.globalAlpha = p.a; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; }
+    for (const f of S.flock) drawBird(f.x, f.y, 0.72, 'rgba(48,54,76,.78)', -Math.max(-.4, Math.min(.4, (f.vx || 0) * 0.09)), f.ph, 'mate');
+    const wob = S.stun > 0 ? Math.sin(S.stun * 0.8) * 0.5 : 0;
+    drawBird(S.x, BY, 1, '#23283a', -Math.max(-0.45, Math.min(0.45, S.vx * 0.09)) + wob, 0, 'me');
+    for (const f of S.falcons) {
+      if (f.warn > 0) {
+        ctx.fillStyle = RED; ctx.beginPath(); ctx.moveTo(f.x, H - 36); ctx.lineTo(f.x - 7, H - 26); ctx.lineTo(f.x + 7, H - 26); ctx.closePath(); ctx.fill();
+        ctx.font = `italic 13px ${SERIF}`; ctx.textAlign = 'center'; ctx.fillText('falcon', f.x, H - 40); ctx.textAlign = 'left';
+      } else {
+        if (f.mode === 'windup') {
+          const k = f.t / DIFF[diff].windup;
+          ctx.strokeStyle = `rgba(138,42,28,${0.3 + 0.6 * k})`; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(f.x, f.y, 34 - 16 * k, 0, 7); ctx.stroke();
+          ctx.setLineDash([3, 4]); ctx.strokeStyle = 'rgba(138,42,28,.35)'; ctx.beginPath(); ctx.moveTo(f.x, f.y); ctx.lineTo(S.x, BY); ctx.stroke(); ctx.setLineDash([]);
+        }
+        const ang = f.mode === 'windup' ? Math.atan2(BY - f.y, S.x - f.x) : Math.atan2(f.vy, f.vx);
+        drawBird(f.x, f.y, 1.25, '#4a3526', ang - Math.PI / 2, 1.3, f.mode === 'dive' ? 'stoop' : 'falcon');
+      }
+    }
+    drawWeatherOver();
+    drawNight();
+    S.bugs.filter(g => g.type === 'firefly').forEach(drawInsect);
+    drawMiniMap();
+    drawHUD();
+  }
+
+  // ---------- simulation
+  function pickWeather(b) {
+    const r = Math.random();
+    if (b.desert) return r < 0.6 ? 'clear' : r < 0.8 ? 'tailwind' : 'headwind';
+    if (b.sea)    return r < 0.4 ? 'clear' : r < 0.6 ? 'tailwind' : r < 0.8 ? 'headwind' : r < 0.9 ? 'rain' : 'fog';
+    return r < 0.45 ? 'clear' : r < 0.62 ? 'tailwind' : r < 0.76 ? 'headwind' : r < 0.93 ? 'rain' : 'fog';
+  }
+
+  function step() {
+    frame++; S.t++;
+    const b = biomeAt(S.dist), D = DIFF[diff], n = night();
+
+    // weather
+    if (--S.wTimer <= 0) {
+      const w = pickWeather(b); S.wTimer = 520 + Math.random() * 420;
+      if (w !== S.weather) { S.weather = w; if (w !== 'clear') toast(w === 'tailwind' ? 'a tailwind!' : w === 'headwind' ? 'headwind' : w === 'rain' ? 'rain' : 'fog rolls in'); }
+    }
+    const target = S.weather === 'tailwind' ? 1.85 : S.weather === 'headwind' ? 1.0 : 1.4;
+    S.speed += (target - S.speed) * 0.02;
+    S.dist += S.speed;
+
+    // spawns, keyed to what lies just beyond the bottom edge
+    const spawnKm = S.dist + (H - BY) / PXKM + 10, sb = biomeAt(spawnKm);
+    const bugMul = (S.weather === 'rain' ? 0.5 : 1) * (1 - 0.65 * n);
+    const rx = () => 30 + Math.random() * (W - 60);
+    if (sb.bug && Math.random() < sb.bug * bugMul) S.bugs.push({ km: spawnKm, x: rx(), ph: Math.random() * 6, type: 'fly' });
+    if (sb.dragon && Math.random() < sb.dragon * (1 - n)) S.bugs.push({ km: spawnKm, x: rx(), ph: Math.random() * 6, type: 'dragon' });
+    if (sb.wasp && Math.random() < sb.wasp * (1 - n)) S.bugs.push({ km: spawnKm, x: rx(), ph: Math.random() * 6, type: 'wasp' });
+    if (sb.fireflies && n > 0.4 && Math.random() < 1 / 45) S.bugs.push({ km: spawnKm, x: rx(), ph: Math.random() * 6, type: 'firefly' });
+    if (sb.storm && Math.random() < sb.storm * D.storm) S.storms.push({ km: spawnKm + 40, x: 60 + Math.random() * (W - 120), r: 38 + Math.random() * 30, dir: Math.random() < .5 ? 1 : -1 });
+    if (sb.roost && n > 0.15 && Math.random() < 1 / 110) S.roosts.push({ km: spawnKm + 20, x: 60 + Math.random() * (W - 120), used: false });
+    if (b.falcon && !S.falcons.length && Math.random() < b.falcon * D.falcon) { S.falcons.push(newFalcon(D.retries)); }
+
+    // steering + forces
+    S.wind = b.wind ? 1.1 * Math.sin(frame / 150) : S.wind * 0.95;
+    if (keys.ArrowLeft || keys.a) targetX -= 7;
+    if (keys.ArrowRight || keys.d) targetX += 7;
+    targetX = Math.max(10, Math.min(W - 10, targetX));
+    S.vx = Math.max(-6, Math.min(6, (targetX - S.x) * 0.09));
+    let push = S.wind, extra = 0;
+    for (const s of S.storms) {
+      const dx = S.x - s.x, dy = BY - yOf(s.km), d = Math.hypot(dx, dy);
+      if (d < s.r) { const f = 1 - d / s.r; push += (-dy / (d + 1)) * 4 * f * s.dir + (dx / (d + 1)) * 1.5 * f; extra += 0.16 * f; }
+    }
+    if (S.stun > 0) { S.stun--; push += Math.sin(S.stun) * 2; }
+    S.x = Math.max(8, Math.min(W - 8, S.x + S.vx + push));
+
+    // the flock follows its slots, loosely
+    // ...and hunts too, but only insects out of the player's reach, so it never costs the player anything
+    const outOfReach = g => Math.abs(g.x - S.x) > 95;
+    for (const f of S.flock) {
+      if (f.prey && (f.prey.eaten || !S.bugs.includes(f.prey) || !outOfReach(f.prey) || Math.abs(f.x - S.x) > 190)) f.prey = null;
+      if (!f.prey && Math.random() < 1 / 40) {
+        let best = null, bd = 1e9;
+        for (const g of S.bugs) {
+          if (g.type !== 'fly' || g.eaten || !outOfReach(g)) continue;
+          const gy = yOf(g.km), ahead = gy - f.y; if (ahead < 15 || ahead > 190) continue;
+          const framesLeft = ahead / (S.speed * PXKM); if (Math.abs(g.x - f.x) / 5 > framesLeft) continue;  // can it get there in time?
+          if (ahead < bd) { bd = ahead; best = g; }
+        }
+        f.prey = best;
+      }
+      let tx = S.x + f.ox + Math.sin(frame * 0.03 + f.ph) * 8, ty = BY + f.oy + Math.cos(frame * 0.025 + f.ph) * 5, k = 0.06, vmax = 4.2;
+      if (f.prey) { tx = f.prey.x; ty = Math.max(BY - 70, Math.min(BY + 70, yOf(f.prey.km) - 10)); k = 0.16; vmax = 5.5; }
+      f.vx = Math.max(-vmax, Math.min(vmax, (tx - f.x) * k)); f.x += f.vx + S.wind * 0.8; f.y += Math.max(-4, Math.min(4, (ty - f.y) * k));
+      if (f.prey && Math.hypot(f.prey.x - f.x, yOf(f.prey.km) - f.y) < 15) {
+        f.prey.eaten = true; S.puffs.push({ x: f.x, y: f.y, r: 3, a: .7, c: 'rgba(48,54,76,1)' }); f.prey = null; S.flockMeals = (S.flockMeals || 0) + 1;
+      }
+    }
+    S.bugs = S.bugs.filter(g => !g.eaten);
+    const near = S.flock.filter(f => Math.hypot(f.x - S.x, f.y - BY) < 75);
+
+    // energy
+    let drain = 0.036 * b.drain * D.drain * (near.length >= 2 ? 0.72 : 1) * (1 + 0.2 * n);
+    if (S.weather === 'rain') drain += 0.012;
+    if (S.weather === 'headwind') drain *= 1.1;
+    S.energy -= drain + extra;
+
+    // insects
+    for (const g of S.bugs) g.x += Math.sin(frame * 0.05 + g.ph) * (g.type === 'dragon' ? 2.2 : 0.7);
+    S.bugs = S.bugs.filter(g => {
+      const y = yOf(g.km);
+      if (Math.hypot(g.x - S.x, y - (BY + 6)) < (g.type === 'dragon' ? 18 : 15)) {
+        if (g.type === 'fly') { S.energy += 7; S.caught++; S.puffs.push({ x: g.x, y, r: 3, a: .8 }); }
+        if (g.type === 'dragon') { S.energy += 18; S.caught++; S.puffs.push({ x: g.x, y, r: 4, a: 1 }); toast('a dragonfly! +18'); }
+        if (g.type === 'wasp') { S.energy -= 12; S.stun = 30; toast('ouch, a wasp'); }
+        if (g.type === 'firefly') { S.energy -= 5; toast('not on the menu'); }
+        S.energy = Math.min(100, S.energy);
+        return false;
+      }
+      return y > -20;
+    });
+
+    // roosts
+    for (const r of S.roosts) if (!r.used && Math.hypot(r.x - S.x, yOf(r.km) - BY) < 26) { r.used = true; S.energy = Math.min(100, S.energy + 14); toast('rested in the reeds'); }
+    S.roosts = S.roosts.filter(r => yOf(r.km) > -40);
+
+    // falcons: stalk from below, wind up (the tell), then a straight, committed stoop you can sidestep
+    for (const f of S.falcons) {
+      if (f.warn > 0) { f.warn--; continue; }
+      f.t++;
+      if (f.mode === 'stalk') {
+        const gx = S.x + Math.sin(f.t * 0.03) * 40, gy = BY + 175;
+        const dx = gx - f.x, dy = gy - f.y, d = Math.hypot(dx, dy) + 1e-6;
+        f.vx += dx / d * 0.14; f.vy += dy / d * 0.14;
+        const v = Math.hypot(f.vx, f.vy), vm = 3.2; if (v > vm) { f.vx *= vm / v; f.vy *= vm / v; }
+        if (f.t > 70 && Math.abs(f.y - gy) < 40) { f.mode = 'windup'; f.t = 0; }
+      } else if (f.mode === 'windup') {
+        f.vx *= 0.85; f.vy *= 0.85;
+        if (f.t >= DIFF[diff].windup) {          // commit to where the swallow is right now
+          const dx = S.x - f.x, dy = BY - f.y, d = Math.hypot(dx, dy) + 1e-6, sp = DIFF[diff].dive;
+          f.vx = dx / d * sp; f.vy = dy / d * sp; f.mode = 'dive'; f.t = 0;
+        }
+      } else if (f.mode === 'dive') {
+        // whoever is in the way gets taken: a flock mate first, otherwise you
+        let hit = null;
+        for (const m of S.flock) if (Math.hypot(m.x - f.x, m.y - f.y) < 15) { hit = m; break; }
+        if (hit) {
+          S.flock.splice(S.flock.indexOf(hit), 1); S.lost++; S.puffs.push({ x: hit.x, y: hit.y, r: 4, a: 1, c: 'rgba(48,54,76,1)' });
+          toast('the falcon took one of the flock'); f.mode = 'flee'; f.retries = 0;
+        } else if (Math.hypot(S.x - f.x, BY - f.y) < 16) {
+          S.energy -= 30; S.stun = 45; toast('struck by a falcon!'); f.mode = 'flee'; f.retries = 0;
+        } else if (f.y < BY - 70 || f.x < -40 || f.x > W + 40) {
+          if (f.retries > 0) { f.retries--; toast('it missed, and it is circling back'); Object.assign(f, newFalcon(f.retries), { warn: 50 }); }
+          else { toast('the falcon gives up'); f.mode = 'flee'; }
+        }
+      }
+      if (f.mode === 'flee') { f.vy = Math.min(f.vy, -6); }
+      f.x += f.vx; f.y += f.vy;
+    }
+    S.falcons = S.falcons.filter(f => f.warn > 0 || (f.y > -60 && f.y < H + 80));
+
+    S.storms = S.storms.filter(s => yOf(s.km) > -s.r - 20);
+    S.puffs.forEach(p => { p.r += .8; p.a -= .04; }); S.puffs = S.puffs.filter(p => p.a > 0);
+    S.toasts.forEach(t => t.a -= 0.008); S.toasts = S.toasts.filter(t => t.a > 0).slice(-3);
+
+    if (S.energy <= 0) end(false);
+    else if (S.dist >= TOTAL) end(true);
+  }
+
+  // ---------- screens
+  const fmt = n => Math.round(n).toLocaleString('en');
+  function recLine() {
+    const parts = Object.keys(DIFF).filter(k => REC[k]).map(k => `${k}: best ${fmt(REC[k].best)}${REC[k].arrivals ? `, arrived ${REC[k].arrivals}×` : ''}`);
+    return parts.length ? parts.join(' · ') : '';
+  }
+  function diffButtons(label) {
+    return `<p style="margin:0 0 8px">${label}</p><div style="display:flex;gap:22px">` +
+      Object.keys(DIFF).map(k => `<button data-d="${k}" style="${k === diff ? '' : 'color:var(--soft);border-color:var(--rule)'}">${k}</button>`).join('') + `</div>`;
+  }
+  function showOver(html) {
+    over.innerHTML = html; over.classList.remove('hide');
+    over.querySelectorAll('button[data-d]').forEach(b => b.onclick = () => { diff = b.dataset.d; start(); });
+    bestEl.textContent = recLine();
+  }
+  function start() {
+    reset(); S.state = 'fly'; over.classList.add('hide');
+    toast('leaving Bursa');
+    cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
+  }
+  function end(ok) {
+    S.state = 'done'; draw();
+    const km = Math.min(S.dist, TOTAL);
+    const score = km / 10 + S.caught * 5 + (ok ? 500 + S.flock.length * 100 + Math.max(0, S.energy) : 0);
+    const r = REC[diff] || (REC[diff] = { best: 0, arrivals: 0 });
+    const isBest = score > r.best; if (isBest) r.best = Math.round(score);
+    if (ok) r.arrivals++;
+    saveRec();
+    const where = biomeAt(S.dist).name, mates = S.flock.length;
+    showOver((ok
+      ? `<h3>Made it.</h3><p>${fmt(TOTAL)} km from Bursa to the Highveld in ${dayNo()} days, on ${S.caught} insects, with ${mates} of the flock still beside you (they caught ${S.flockMeals || 0} insects of their own). In spring, the same trip in reverse.</p>`
+      : `<h3>Down over ${where}.</h3><p>${fmt(km)} km from Bursa, ${S.caught} insects, day ${dayNo()}. Eat well before the sea and the desert, and stay close to the flock.</p>`) +
+      `<p style="margin-top:-6px"><b style="font-weight:500;color:var(--ink)">${fmt(score)}</b> points${isBest ? ' · a new best' : ''}</p>` + diffButtons('fly again:'));
+  }
+  function loop() {
+    raf = null;
+    if (!c.offsetParent) return;                  // page hidden: pause
+    if (S.state === 'fly') { step(); if (S.state === 'fly') draw(); }
+    if (S.state === 'fly') raf = requestAnimationFrame(loop);
+  }
+
+  // ---------- input
+  function pointerX(e) { const r = c.getBoundingClientRect(); targetX = (e.clientX - r.left) / r.width * W; }
+  c.addEventListener('pointermove', pointerX);
+  c.addEventListener('pointerdown', pointerX);
+  window.addEventListener('keydown', e => { keys[e.key] = true; });
+  window.addEventListener('keyup', e => { keys[e.key] = false; });
+
+  reset();
+  showOver(`<h3>Fly south</h3><p>Bursa to the Highveld, about ${fmt(TOTAL)} km. Insects are fuel, dragonflies even more so; wasps sting.
+    Stay close to the flock to save strength. When a falcon locks on, sidestep its dive. At night, rest in the reeds.</p>` + diffButtons('choose how hard:'));
+
+  window.__flyRedraw = () => {
+    if (!fit()) return;
+    draw();
+    if (S.state === 'fly' && !raf) raf = requestAnimationFrame(loop);
+  };
+  window.addEventListener('resize', () => window.__flyRedraw());
+})();
+
+route();
+</script>
+</body>
+</html>
