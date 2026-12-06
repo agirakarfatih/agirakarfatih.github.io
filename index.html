@@ -126,7 +126,7 @@
   .pop .go{color:var(--red);font-size:14px}
   .pop .x{position:absolute;right:6px;top:0;font-size:20px;color:var(--faint);cursor:pointer;line-height:1.4}
   .journal figure{margin:0 0 46px}
-  .journal img{display:block;width:100%;height:auto;border:1px solid #1a1814;outline:1px solid #1a1814;outline-offset:3px;background:var(--wash)}
+  .journal img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border:1px solid #1a1814;outline:1px solid #1a1814;outline-offset:3px;background:var(--wash)}
   .journal figcaption{margin-top:12px;display:grid;grid-template-columns:120px 1fr;gap:4px 16px}
   .journal .m{font-size:15px;color:var(--faint);line-height:1.4}
   .journal .m a{color:var(--faint)}
@@ -476,6 +476,8 @@ function ringPath(r){   // unwraps rings that cross the date line so fills stay 
 const SLUG = t => String(t||'').toLocaleLowerCase('tr').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const H = t => String(t??'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const imgSrc = p => String(p||'').replace(/^\//,'');
+const FOCUS = ['center','top','bottom','left','right','top left','top right','bottom left','bottom right'];
+const focusOf = ph => `object-position:${FOCUS.includes(ph.focus) ? ph.focus : 'center'}`;
 const placeOf = ph => PLACES.find(p => SLUG(p.name) === SLUG(ph.place));
 const sortedPhotos = () => PHOTOS.filter(p => p && p.image).sort((a,b) => String(b.date||'').localeCompare(String(a.date||'')));
 function renderElsewhere(sub, place){
@@ -493,7 +495,7 @@ function renderElsewhere(sub, place){
   }
   pv.innerHTML = head + (list.length ? `<div class="journal">${list.map(ph => {
       const P = placeOf(ph), where = ph.place ? (P ? `<a href="#/elsewhere/photos/${SLUG(P.name)}">${H(P.name)}</a>` : H(ph.place)) : '';
-      return `<figure><img src="${H(imgSrc(ph.image))}" alt="${H(ph.note||ph.place||'photo')}" loading="lazy" decoding="async">
+      return `<figure><img src="${H(imgSrc(ph.image))}" style="${focusOf(ph)}" alt="${H(ph.note||ph.place||'photo')}" loading="lazy" decoding="async">
         <figcaption><div class="m">${ph.date ? fmtDate(ph.date) : ''}${ph.date && where ? '<br>' : ''}${where}</div><div class="n">${H(ph.note||'')}</div></figcaption></figure>`;
     }).join('')}</div>` : `<p class="dim"><i>No photos here yet.</i></p>`);
 }
@@ -508,7 +510,7 @@ function showPop(i){
   const d = document.createElement('div'); d.className = 'pop' + (py < 170 ? ' below' : '');
   d.innerHTML = `<span class="x" aria-label="close">×</span><b>${H(p.name)}</b>${p.country ? ` <span class="c">· ${H(p.country)}</span>` : ''}
     ${p.note ? `<span class="n">${H(p.note)}</span>` : ''}
-    ${mine.length ? `<a class="strip" href="${link}">${mine.slice(0,3).map(ph => `<img src="${H(imgSrc(ph.image))}" alt="" loading="lazy">`).join('')}</a>
+    ${mine.length ? `<a class="strip" href="${link}">${mine.slice(0,3).map(ph => `<img src="${H(imgSrc(ph.image))}" style="${focusOf(ph)}" alt="" loading="lazy">`).join('')}</a>
       <a class="go" href="${link}">${mine.length} photo${mine.length>1?'s':''} →</a>` : ''}`;
   d.style.left = Math.max(40, Math.min(er.width - 220, px)) + 'px'; d.style.top = py + 'px';
   d.querySelector('.x').onclick = closePop;
