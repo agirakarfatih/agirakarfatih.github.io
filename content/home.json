@@ -1,7 +1,7 @@
 {
-  "epigraph": "Life feels a bit like waking up somewhere completely unfamiliar. We are born into a strange, foreign world and slowly forget how strange it is. Science, for me, is the habit of not forgetting: of asking, again and again, where am I, and where have I landed?",
-  "epigraph_by": "a working philosophy",
-  "intro": "<p>I'm a physics undergraduate at METU in Ankara, with a minor in Computational Science &amp; Engineering. I make two-dimensional quantum materials and build the small instruments that measure things. Eventually I want to do experimental work on quantum hardware, and to help make good labs less of a privilege of geography.</p><p>Away from the lab I run, travel whenever I can, play video games, listen to far too much progressive metal, and keep coming back to Ursula K. Le Guin.</p>",
+  "epigraph": "Life feels a bit like waking up somewhere completely unfamiliar. We are born into a strange, foreign universe and slowly forget how strange it is. Science, for me, is the habit of not forgetting—of asking, again and again, where am I, and where have I landed? Yet understanding this place only matters if we make it more livable for one another. So along the journey, I try to cherish the beauty around us, share what I discover, and lend a hand to fellow travelers figuring out the same mystery.",
+  "epigraph_by": "short note on being here",
+  "intro": "<p>'m a physics undergraduate at METU in Ankara with a minor in Computational Science &amp; Engineering. I work with two-dimensional quantum materials as light sources and enjoy building the small instruments that measure things. Eventually, I want to do experimental work in quantum information and help make good labs less of a privilege.</p><p>Away from the lab, I brew different coffees, run, travel whenever I can, play video games, listen to progressive music, and read science fiction and philosophy. Above all, I love my friends and all the people I share this life with.</p>",
   "research": [
     {
       "title": "2D heterostructures & quantum emitters",
@@ -38,15 +38,12 @@
       "text": "Google Quantum AI scholarship"
     },
     {
-      "year": "",
       "text": "TÜBİTAK undergraduate research scholarship"
     },
     {
-      "year": "",
       "text": "Nonlinear & quantum optics summer school"
     },
     {
-      "year": "",
       "text": "Twice shortlisted for CERN Beamline for Schools"
     }
   ],
