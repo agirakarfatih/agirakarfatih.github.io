@@ -157,12 +157,7 @@
 <main>
   <div class="mast">
     <a class="name" href="#/">Fatih Ağırakar</a>
-    <span class="links">
-      <a href="cv_fatih.pdf">cv</a><span class="sep">·</span>
-      <a href="mailto:you@example.com">email</a><span class="sep">·</span>
-      <a href="https://github.com/agirakarfatih">github</a><span class="sep">·</span>
-      <a href="https://orcid.org/0000-0000-0000-0000">orcid</a>
-    </span>
+    <span class="links" id="siteLinks"></span>
   </div>
 
   <svg class="spiral" id="spiral" viewBox="-1 -1 132 82" role="navigation" aria-label="site sections"></svg>
@@ -199,7 +194,7 @@
   <!-- ================= LISTENING ================= -->
   <section class="page" data-page="listening">
     <h1 class="pt">Listening</h1>
-    <p>One record a week, usually something in an odd time signature.</p>
+    <div id="listenIntro"></div>
     <div id="pick"></div>
     <h2>Earlier picks</h2>
     <ul class="posts" id="pickArchive"></ul>
@@ -226,7 +221,7 @@
   </section>
 </main>
 
-<footer>Last updated December 2026.</footer>
+<footer id="siteFoot"></footer>
 
 <script>
 /* =====================================================================
@@ -238,6 +233,7 @@ let POSTS = [{"title": "Hello, world", "slug": "hello", "kind": "personal", "dat
 let PLACES = [{"name": "Ankara", "country": "Türkiye", "lat": 39.891, "lon": 32.783, "status": "been", "note": "METU, for now"}, {"name": "Bursa", "country": "Türkiye", "lat": 40.215, "lon": 28.99, "status": "been", "note": "home"}, {"name": "Bitlis", "country": "Türkiye", "lat": 38.401, "lon": 42.108, "status": "been", "note": "YGA workshops"}, {"name": "Hatay", "country": "Türkiye", "lat": 36.202, "lon": 36.16, "status": "been", "note": "YGA workshops"}, {"name": "Artvin", "country": "Türkiye", "lat": 41.183, "lon": 41.818, "status": "been", "note": "YGA workshops"}, {"name": "Cambridge", "country": "United Kingdom", "lat": 52.205, "lon": 0.119, "status": "been", "note": "summer 2026, Cavendish"}];
 let PICKS = [{"date": "2026-12-06", "title": "Starless", "artist": "King Crimson", "album": "Red, 1974", "note": "", "link": "https://www.youtube.com/results?search_query=King+Crimson+Starless"}];
 let HOME = {"epigraph": "Life feels a bit like waking up somewhere completely unfamiliar. We are born into a strange, foreign world and slowly forget how strange it is. Science, for me, is the habit of not forgetting: of asking, again and again, where am I, and where have I landed?", "epigraph_by": "a working philosophy", "intro": "<p>I'm a physics undergraduate at METU in Ankara, with a minor in Computational Science &amp; Engineering. I make two-dimensional quantum materials and build the small instruments that measure things. Eventually I want to do experimental work on quantum hardware, and to help make good labs less of a privilege of geography.</p><p>Away from the lab I run, travel whenever I can, play video games, listen to far too much progressive metal, and keep coming back to Ursula K. Le Guin.</p>", "research": [{"title": "2D heterostructures & quantum emitters", "where": "Quantum Photonics Lab, Bilkent UNAM", "text": "I stack TMDC and h-BN flakes by exfoliation and dry transfer, and look at them with PL and Raman spectroscopy. Currently: spectral diffusion of quantum emitters, and h-BN-encapsulated GeS. With İbrahim Sarpkaya."}, {"title": "An integrating picoammeter", "where": "Surface Physics, Cavendish Laboratory, Cambridge (summer 2026)", "text": "A new current-integrating readout for a helium detector: wiring, firmware, phase-locking, and a great deal of Allan deviation. Manuscript in preparation, with Boyao Liu and Bill Allison."}, {"title": "Simulations", "where": "Hacettepe University & METU Environmental Photonics Group", "text": "Molecular dynamics in GROMACS and OpenMM; FDTD of photonic structures in Lumerical."}, {"title": "Sea N Soil", "where": "a team project presented at COP31", "text": "Recovering nitrogen from wastewater and marine mucilage as organic fertiliser, using duckweed."}], "honours": [{"year": "2026", "text": "TÜBİTAK 2224-D fellowship for international research"}, {"year": "2026", "text": "IoP Nanoscience@Surfaces summer school, Cavendish Laboratory"}, {"year": "2024", "text": "Google Quantum AI scholarship"}, {"year": "", "text": "TÜBİTAK undergraduate research scholarship"}, {"year": "", "text": "Nonlinear & quantum optics summer school"}, {"year": "", "text": "Twice shortlisted for CERN Beamline for Schools"}], "elsewhere": "<p>I teach physics workshops in village schools with Young Guru Academy (so far in Bitlis, Hatay and Artvin; once we built a voice-controlled wheelchair). At METU I co-organise <em>Science with Conscience</em>, a small science festival, and help run QSB METU, our quantum student branch. Between 2020 and 2022 I wrote popular science for Evrim Ağacı.</p>", "footnote_word": "Ankara", "footnote": "Roughly 39.89° N, 32.78° E, for now."};
+let SITE = {"links": [{"label": "cv", "url": "cv_fatih.pdf"}, {"label": "email", "url": "mailto:you@example.com"}, {"label": "github", "url": "https://github.com/agirakarfatih"}, {"label": "orcid", "url": "https://orcid.org/0000-0000-0000-0000"}], "listening_intro": "<p>One record a week, usually something in an odd time signature.</p>", "footer": "Last updated December 2026."};
 let GAME = {"title": "Superposition", "description": "<p>A hydrogen atom whose height is a qubit: it rides an upper track (|0⟩), a lower track (|1⟩), or both at once. Click, tap or press space to rise, and fly through the gates on the way. They act exactly as on a real qubit: <b>H</b> splits the atom across both tracks, and a second H makes the branches interfere back into one; <b>X</b> swaps the tracks; <b>Z</b> flips the sign of the lower branch, which changes nothing you can see until the next H, when it sends you to the lower track instead of the upper one; <b>R</b> rotates by 60°, giving 75/25 odds. If one branch hits something, the other survives and takes all the probability. Double slits are easy in a superposition, barriers can be tunnelled through with the printed chance, and lasers scatter a photon off you, which is a measurement. The superposition also decoheres on its own.</p>"};
 let NOW = {"updated":"2026-12-06","intro":"","items":["Applying to graduate programmes for autumn 2027, most interested in experimental quantum information.","Building an analog-style display for the picoammeter, because appareantly a needle is more fun than a number.","Taking quantum information theory and an introduction to quantum computing.","trying to run regularly, next step is 15k"],"sections":[],"facts":[{"date":"2026-12-06","text":"<p>Crickets are thermometers. The snowy tree cricket chirps faster when it's warm, closely enough that counting its chirps in 14 seconds and adding 40 gives the temperature in °F (Dolbear's law, 1897).</p>"}]};
 
@@ -249,6 +245,7 @@ async function loadContent(){
   } catch(e) { /* opened as a local file: keep the fallback copies */ }
   try { HOME = await get('home'); } catch(e) {}
   try { GAME = await get('game'); } catch(e) {}
+  try { SITE = await get('site'); } catch(e) {}
   const slugify = t => (t||'post').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
   POSTS.forEach(p => { if(!p.slug) p.slug = slugify(p.title); });
   PICKS.sort((a,b) => String(b.date||'').localeCompare(String(a.date||'')));
@@ -527,6 +524,22 @@ function renderListening(){
     : `<li><span class="dim"><i>This is the first one.</i></span></li>`;
 }
 
+function renderSite(){
+  const S = SITE || {};
+  const box = document.getElementById('siteLinks'); box.innerHTML = '';
+  (S.links || []).filter(l => l && l.label && (l.file || l.url)).forEach((l, i) => {
+    if (i) { const sp = document.createElement('span'); sp.className = 'sep'; sp.textContent = '·'; box.appendChild(sp); }
+    let href = (l.file || l.url).trim();
+    if (/^[^\s@\/:]+@[^\s@\/]+\.[^\s@\/]+$/.test(href)) href = 'mailto:' + href;
+    else if (/^www\./i.test(href)) href = 'https://' + href;
+    if (href.startsWith('/')) href = href.slice(1);
+    const a = document.createElement('a'); a.href = href; a.textContent = l.label;
+    if (/^https?:/i.test(href)) { a.target = '_blank'; a.rel = 'noopener'; }
+    box.appendChild(a);
+  });
+  document.getElementById('listenIntro').innerHTML = S.listening_intro || '';
+  document.getElementById('siteFoot').innerHTML = S.footer || '';
+}
 function renderGame(){
   const G = GAME || {};
   document.getElementById('gameTitle').textContent = G.title || 'Play';
@@ -884,7 +897,7 @@ drawSpiral(); drawSpecimens();
 })();
 
 
-loadContent().then(() => { renderHome(); renderGame(); renderListening(); renderNow(); route(); });
+loadContent().then(() => { renderSite(); renderHome(); renderGame(); renderListening(); renderNow(); route(); });
 </script>
 </body>
 </html>
