@@ -210,3 +210,17 @@ content:
             type: rich-text
             options:
               format: html
+
+  - name: game
+    label: Game page
+    type: file
+    path: content/game.json
+    fields:
+      - name: title
+        label: Title
+        type: string
+      - name: description
+        label: Description
+        type: rich-text
+        options:
+          format: html
