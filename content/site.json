@@ -1,0 +1,22 @@
+{
+  "links": [
+    {
+      "label": "cv",
+      "url": "cv_fatih.pdf"
+    },
+    {
+      "label": "email",
+      "url": "mailto:you@example.com"
+    },
+    {
+      "label": "github",
+      "url": "https://github.com/agirakarfatih"
+    },
+    {
+      "label": "orcid",
+      "url": "https://orcid.org/0000-0000-0000-0000"
+    }
+  ],
+  "listening_intro": "<p>One record a week, usually something in an odd time signature.</p>",
+  "footer": "Last updated December 2026."
+}
