@@ -255,10 +255,7 @@
   <!-- ================= NOW ================= -->
   <section class="page" data-page="now">
     <h1 class="pt">Now</h1>
-    <p class="dim" id="nowDate"></p>
-    <ul class="plain" id="nowList"></ul>
-    <h2>Recently learned</h2>
-    <p id="nowFact"></p>
+    <div id="nowBody"></div>
     <div class="specimen" data-specimen="mayfly"></div>
   </section>
 
@@ -287,7 +284,7 @@
 let POSTS = [{"title": "Hello, world", "slug": "hello", "kind": "personal", "date": "2026-12-06", "body": "<p>I finally made a website. This page is where longer thoughts will go: some about physics, some about everything else.</p>"}];
 let PLACES = [{"name": "Ankara", "country": "Türkiye", "lat": 39.891, "lon": 32.783, "status": "been", "note": "METU, for now"}, {"name": "Bursa", "country": "Türkiye", "lat": 40.215, "lon": 28.99, "status": "been", "note": "home"}, {"name": "Bitlis", "country": "Türkiye", "lat": 38.401, "lon": 42.108, "status": "been", "note": "YGA workshops"}, {"name": "Hatay", "country": "Türkiye", "lat": 36.202, "lon": 36.16, "status": "been", "note": "YGA workshops"}, {"name": "Artvin", "country": "Türkiye", "lat": 41.183, "lon": 41.818, "status": "been", "note": "YGA workshops"}, {"name": "Cambridge", "country": "United Kingdom", "lat": 52.205, "lon": 0.119, "status": "been", "note": "summer 2026, Cavendish"}];
 let PICKS = [{"date": "2026-12-06", "title": "Starless", "artist": "King Crimson", "album": "Red, 1974", "note": "", "link": "https://www.youtube.com/results?search_query=King+Crimson+Starless"}];
-let NOW = {"updated": "2026-12-06", "items": ["Applying to graduate programmes for autumn 2027, mostly in experimental quantum hardware.", "Measuring spectral diffusion of quantum emitters at UNAM.", "Building an analog-style display for the picoammeter, because a needle is more fun than a number.", "Taking quantum mechanics and an introduction to quantum computing.", "Learning to run, slowly and with too many graphs."], "fact": "<p>Crickets are thermometers. The snowy tree cricket chirps faster when it's warm, closely enough that counting its chirps in 14 seconds and adding 40 gives the temperature in °F (Dolbear's law, 1897).</p>"};
+let NOW = {"updated":"2026-12-06","intro":"","items":["Applying to graduate programmes for autumn 2027, most interested in experimental quantum information.","Building an analog-style display for the picoammeter, because appareantly a needle is more fun than a number.","Taking quantum information theory and an introduction to quantum computing.","trying to run regularly, next step is 15k"],"sections":[],"facts":[{"date":"2026-12-06","text":"<p>Crickets are thermometers. The snowy tree cricket chirps faster when it's warm, closely enough that counting its chirps in 14 seconds and adding 40 gives the temperature in °F (Dolbear's law, 1897).</p>"}]};
 
 async function loadContent(){
   const get = async n => { const r = await fetch(`content/${n}.json`, {cache:'no-cache'}); if(!r.ok) throw new Error(n); return r.json(); };
@@ -574,9 +571,15 @@ function renderListening(){
 }
 
 function renderNow(){
-  document.getElementById('nowDate').textContent = NOW.updated ? `Updated ${fmtDate(NOW.updated)}.` : '';
-  document.getElementById('nowList').innerHTML = (NOW.items||[]).map(t=>`<li>${t}</li>`).join('');
-  document.getElementById('nowFact').innerHTML = NOW.fact || '';
+  const N = NOW || {};
+  const date = N.updated ? `<p class="dim">Updated ${fmtDate(N.updated)}.</p>` : '';
+  const intro = N.intro ? `<div>${N.intro}</div>` : '';
+  const items = (N.items||[]).length ? `<ul class="plain">${N.items.map(t=>`<li>${t}</li>`).join('')}</ul>` : '';
+  const secs = (N.sections||[]).filter(x=>x.heading||x.body).map(x=>`<h2>${x.heading||''}</h2>${x.body||''}`).join('');
+  let facts = (N.facts||[]).filter(f=>f.text).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+  if (!facts.length && N.fact) facts = [{text:N.fact}];
+  const fx = facts.length ? `<h2>Recently learned</h2>` + facts.map(f=>`<div style="margin-bottom:18px">${f.date?`<div class="small">${fmtDate(f.date)}</div>`:''}${f.text}</div>`).join('') : '';
+  document.getElementById('nowBody').innerHTML = date + intro + items + secs + fx;
 }
 
 const TITLES = {here:"Fatih Ağırakar", writing:"Writing · Fatih Ağırakar", elsewhere:"Elsewhere · Fatih Ağırakar",
