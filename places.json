@@ -1,0 +1,50 @@
+[
+  {
+    "name": "Ankara",
+    "country": "Türkiye",
+    "lat": 39.891,
+    "lon": 32.783,
+    "status": "been",
+    "note": "METU, for now"
+  },
+  {
+    "name": "Bursa",
+    "country": "Türkiye",
+    "lat": 40.215,
+    "lon": 28.99,
+    "status": "been",
+    "note": "home"
+  },
+  {
+    "name": "Bitlis",
+    "country": "Türkiye",
+    "lat": 38.401,
+    "lon": 42.108,
+    "status": "been",
+    "note": "YGA workshops"
+  },
+  {
+    "name": "Hatay",
+    "country": "Türkiye",
+    "lat": 36.202,
+    "lon": 36.16,
+    "status": "been",
+    "note": "YGA workshops"
+  },
+  {
+    "name": "Artvin",
+    "country": "Türkiye",
+    "lat": 41.183,
+    "lon": 41.818,
+    "status": "been",
+    "note": "YGA workshops"
+  },
+  {
+    "name": "Cambridge",
+    "country": "United Kingdom",
+    "lat": 52.205,
+    "lon": 0.119,
+    "status": "been",
+    "note": "summer 2026, Cavendish"
+  }
+]

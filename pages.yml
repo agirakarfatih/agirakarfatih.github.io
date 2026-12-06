@@ -1,0 +1,124 @@
+# Pages CMS configuration: describes the forms at app.pagescms.org
+# Docs: https://pagescms.org/docs
+
+media: images
+
+content:
+  - name: posts
+    label: Writing
+    type: file
+    path: content/posts.json
+    list: true
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: kind
+        label: Section
+        type: select
+        required: true
+        default: personal
+        options:
+          values:
+            - { value: science, label: Science }
+            - { value: personal, label: Personal }
+      - name: date
+        label: Date
+        type: date
+        options:
+          format: yyyy-MM-dd
+      - name: slug
+        label: Link name
+        description: "Optional. Short, no spaces, e.g. my-first-monolayer. Leave empty to make one from the title."
+        type: string
+      - name: body
+        label: Text
+        type: rich-text
+        options:
+          format: html
+
+  - name: places
+    label: Map (elsewhere)
+    type: file
+    path: content/places.json
+    list: true
+    fields:
+      - name: name
+        label: Place
+        type: string
+        required: true
+      - name: country
+        label: Country
+        type: string
+      - name: status
+        label: Been or next?
+        type: select
+        required: true
+        default: been
+        options:
+          values:
+            - { value: been, label: "Been there" }
+            - { value: next, label: "Want to go" }
+      - name: lat
+        label: Latitude
+        description: "Right-click the place in Google Maps; the first number is latitude."
+        type: number
+        required: true
+      - name: lon
+        label: Longitude
+        description: "The second number from Google Maps."
+        type: number
+        required: true
+      - name: note
+        label: Short note
+        type: string
+
+  - name: picks
+    label: Listening
+    type: file
+    path: content/picks.json
+    list: true
+    fields:
+      - name: date
+        label: Week of
+        type: date
+        options:
+          format: yyyy-MM-dd
+      - name: title
+        label: Song or album
+        type: string
+        required: true
+      - name: artist
+        label: Artist
+        type: string
+        required: true
+      - name: album
+        label: Album, year
+        type: string
+      - name: link
+        label: Link (YouTube, Spotify…)
+        type: string
+      - name: note
+        label: A line about it
+        type: text
+
+  - name: now
+    label: Now
+    type: file
+    path: content/now.json
+    fields:
+      - name: updated
+        label: Last updated
+        type: date
+        options:
+          format: yyyy-MM-dd
+      - name: items
+        label: What I'm up to
+        type: string
+        list: true
+      - name: fact
+        label: Recently learned
+        type: rich-text
+        options:
+          format: html

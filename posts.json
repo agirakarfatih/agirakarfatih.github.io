@@ -1,0 +1,9 @@
+[
+  {
+    "title": "Hello, world",
+    "slug": "hello",
+    "kind": "personal",
+    "date": "2026-12-06",
+    "body": "<p>I finally made a website. This page is where longer thoughts will go: some about physics, some about everything else.</p>"
+  }
+]

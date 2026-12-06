@@ -8,7 +8,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
   :root{ --paper:#fbfaf6; --ink:#1d1c19; --soft:#55524a; --faint:#8b877c; --rule:#dedad0; --red:#8a2a1c; --wash:#f3efe4; }
   *{box-sizing:border-box}
@@ -100,9 +99,20 @@
   article.post .byline{color:var(--faint);font-size:15.5px;margin-bottom:28px}
 
   /* map */
-  #map{width:100%;height:380px;border:1px solid var(--rule);background:var(--wash);margin:6px 0 10px}
-  .leaflet-container{font-family:"Newsreader",Georgia,serif;font-size:15px}
-  .leaflet-tooltip{font-family:"Newsreader",Georgia,serif;font-size:15px;border-radius:0;box-shadow:none;border:1px solid var(--rule)}
+  #map{position:relative;width:100%;height:400px;border:1px solid #1a1814;outline:1px solid #1a1814;outline-offset:3px;background:#f6f1e3;margin:10px 0 14px;overflow:hidden}
+  #map svg{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+  #map svg.drag{cursor:grabbing}
+  #map .land{fill:#e2d4b3;stroke:#1a1814;stroke-width:.8px;vector-effect:non-scaling-stroke}
+  #map .lake{fill:#f6f1e3;stroke:#1a1814;stroke-width:.5px;vector-effect:non-scaling-stroke}
+  #map .border{fill:none;stroke:#1a1814;stroke-width:.5px;stroke-dasharray:2 2;opacity:.45;vector-effect:non-scaling-stroke}
+  #map .grat{fill:none;stroke:#1a1814;stroke-width:.4px;opacity:.18;vector-effect:non-scaling-stroke}
+  #map .pin.been{fill:var(--red);stroke:#f3ecda;stroke-width:1px;vector-effect:non-scaling-stroke}
+  #map .pin.next{fill:#f3ecda;stroke:#1a1814;stroke-width:1.4px;vector-effect:non-scaling-stroke}
+  #map .plabel{font-family:"Newsreader",Georgia,serif;font-style:italic;fill:#1a1814;paint-order:stroke;stroke:#e2d4b3;stroke-linejoin:round}
+  #map .mapbtns{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:4px}
+  #map .mapbtns button{font:inherit;font-size:18px;line-height:1;width:30px;height:30px;background:#f3ecda;border:1px solid #1a1814;color:#1a1814;cursor:pointer}
+  #map .mapbtns button:hover{background:#e7dcc2}
+  #map .credit{position:absolute;left:8px;bottom:6px;font-size:12px;color:var(--soft)}
   .legend{font-size:15px;color:var(--soft);margin-bottom:26px}
   .legend .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 6px 0 0;vertical-align:0}
   .cols{display:grid;grid-template-columns:1fr 1fr;gap:24px}
@@ -268,50 +278,27 @@
 
 <footer>Last updated December 2026.</footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 /* =====================================================================
-   CONTENT — edit these lists to update the site. No build step needed.
+   CONTENT lives in the content/ folder (posts.json, places.json, picks.json, now.json).
+   Edit it with Pages CMS (app.pagescms.org) or directly on GitHub; this file needs no changes.
+   The copies below are only a fallback for when the page is opened without a web server.
    ===================================================================== */
+let POSTS = [{"title": "Hello, world", "slug": "hello", "kind": "personal", "date": "2026-12-06", "body": "<p>I finally made a website. This page is where longer thoughts will go: some about physics, some about everything else.</p>"}];
+let PLACES = [{"name": "Ankara", "country": "Türkiye", "lat": 39.891, "lon": 32.783, "status": "been", "note": "METU, for now"}, {"name": "Bursa", "country": "Türkiye", "lat": 40.215, "lon": 28.99, "status": "been", "note": "home"}, {"name": "Bitlis", "country": "Türkiye", "lat": 38.401, "lon": 42.108, "status": "been", "note": "YGA workshops"}, {"name": "Hatay", "country": "Türkiye", "lat": 36.202, "lon": 36.16, "status": "been", "note": "YGA workshops"}, {"name": "Artvin", "country": "Türkiye", "lat": 41.183, "lon": 41.818, "status": "been", "note": "YGA workshops"}, {"name": "Cambridge", "country": "United Kingdom", "lat": 52.205, "lon": 0.119, "status": "been", "note": "summer 2026, Cavendish"}];
+let PICKS = [{"date": "2026-12-06", "title": "Starless", "artist": "King Crimson", "album": "Red, 1974", "note": "", "link": "https://www.youtube.com/results?search_query=King+Crimson+Starless"}];
+let NOW = {"updated": "2026-12-06", "items": ["Applying to graduate programmes for autumn 2027, mostly in experimental quantum hardware.", "Measuring spectral diffusion of quantum emitters at UNAM.", "Building an analog-style display for the picoammeter, because a needle is more fun than a number.", "Taking quantum mechanics and an introduction to quantum computing.", "Learning to run, slowly and with too many graphs."], "fact": "<p>Crickets are thermometers. The snowy tree cricket chirps faster when it's warm, closely enough that counting its chirps in 14 seconds and adding 40 gives the temperature in °F (Dolbear's law, 1897).</p>"};
 
-/* Blog posts. kind: "science" or "personal". body is HTML. Newest first is not required. */
-const POSTS = [
-  { slug: "hello", kind: "personal", date: "2026-12-06", title: "Hello, world",
-    body: `<p>I finally made a website. This page is where longer thoughts will go: some about physics, some about
-           everything else.</p>` },
-];
-
-/* Places. status: "been" or "next". */
-const PLACES = [
-  { name: "Ankara",    country: "Türkiye", lat: 39.891, lon: 32.783, status: "been", note: "METU, for now" },
-  { name: "Bursa",     country: "Türkiye", lat: 40.215, lon: 28.990, status: "been", note: "home" },
-  { name: "Bitlis",    country: "Türkiye", lat: 38.401, lon: 42.108, status: "been", note: "YGA workshops" },
-  { name: "Hatay",     country: "Türkiye", lat: 36.202, lon: 36.160, status: "been", note: "YGA workshops" },
-  { name: "Artvin",    country: "Türkiye", lat: 41.183, lon: 41.818, status: "been", note: "YGA workshops" },
-  { name: "Cambridge", country: "United Kingdom", lat: 52.205, lon: 0.119, status: "been", note: "summer 2026, Cavendish" },
-  // add wishes like this:
-  // { name: "Reykjavík", country: "Iceland", lat: 64.146, lon: -21.942, status: "next" },
-];
-
-/* Music picks. The first entry is shown as the current pick. */
-const PICKS = [
-  { date: "2026-12-06", title: "Starless", artist: "King Crimson", album: "Red, 1974", note: "",
-    link: "https://www.youtube.com/results?search_query=King+Crimson+Starless" },
-];
-
-/* The /now page. */
-const NOW = {
-  updated: "6 December 2026",
-  items: [
-    "Applying to graduate programmes for autumn 2027, mostly in experimental quantum hardware.",
-    "Measuring spectral diffusion of quantum emitters at UNAM.",
-    "Building an analog-style display for the picoammeter, because a needle is more fun than a number.",
-    "Taking quantum mechanics and an introduction to quantum computing.",
-    "Learning to run, slowly and with too many graphs.",
-  ],
-  fact: `Crickets are thermometers. The snowy tree cricket chirps faster when it's warm, closely enough that counting its
-         chirps in 14 seconds and adding 40 gives the temperature in °F (Dolbear's law, 1897).`,
-};
+async function loadContent(){
+  const get = async n => { const r = await fetch(`content/${n}.json`, {cache:'no-cache'}); if(!r.ok) throw new Error(n); return r.json(); };
+  try {
+    const [p, pl, pk, n] = await Promise.all(['posts','places','picks','now'].map(get));
+    POSTS = p || []; PLACES = pl || []; PICKS = pk || []; NOW = n || {items:[]};
+  } catch(e) { /* opened as a local file: keep the fallback copies */ }
+  const slugify = t => (t||'post').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  POSTS.forEach(p => { if(!p.slug) p.slug = slugify(p.title); });
+  PICKS.sort((a,b) => String(b.date||'').localeCompare(String(a.date||'')));
+}
 
 /* =====================================================================
    SPECIMEN DRAWINGS (hand-made line art, drawn as one half + mirror)
@@ -480,7 +467,7 @@ function drawSpiral(){
 /* =====================================================================
    PAGES
    ===================================================================== */
-const fmtDate = d => new Date(d+"T12:00:00").toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+const fmtDate = d => { const t = new Date(String(d).slice(0,10)+"T12:00:00"); return isNaN(t) ? (d||'') : t.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}); };
 
 function renderWriting(sub){
   const el = document.getElementById('writing');
@@ -501,25 +488,76 @@ function renderWriting(sub){
       : `<p class="dim"><i>Nothing here yet. Soon.</i></p>`);
 }
 
-let map = null;
-function renderMap(){
+/* the map: drawn here from simplified Natural Earth coastlines (world.json), Mercator projection */
+let WORLD = null, MAPVB = null;
+const MERC = ([lon,lat]) => { const la = Math.max(-84, Math.min(84, lat)) * Math.PI/180; return [lon + 180, 180 - Math.log(Math.tan(Math.PI/4 + la/2)) * 180/Math.PI]; };
+function ringPath(r){   // unwraps rings that cross the date line so fills stay closed
+  let d='', px=null, off=0;
+  for(const p of r){ if(px!==null){ if(p[0]-px>180) off-=360; else if(p[0]-px<-180) off+=360; } px=p[0];
+    const [x,y]=MERC([p[0]+off,p[1]]); d += (d?'L':'M') + x.toFixed(2)+','+y.toFixed(2); }
+  return d;
+}
+async function renderMap(){
   const been = PLACES.filter(p=>p.status==="been"), next = PLACES.filter(p=>p.status==="next");
-  const li = p => `<li>${p.name} <span>${p.country}${p.note?' · '+p.note:''}</span></li>`;
+  const li = p => `<li>${p.name} <span>${p.country||''}${p.note?' · '+p.note:''}</span></li>`;
   document.getElementById('beenList').innerHTML = been.map(li).join('');
   document.getElementById('nextList').innerHTML = next.length ? next.map(li).join('') : `<li><span><i>to be decided</i></span></li>`;
-  if(typeof L === 'undefined'){ document.getElementById('map').innerHTML = '<p class="dim" style="padding:16px"><i>(the map needs an internet connection)</i></p>'; return; }
-  if(!map){
-    map = L.map('map',{scrollWheelZoom:false, worldCopyJump:true}).setView([44,22],3);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png',{
-      attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
-      subdomains:'abcd', maxZoom:12 }).addTo(map);
-    for(const p of PLACES){
-      const been = p.status==="been";
-      L.circleMarker([p.lat,p.lon],{radius:5,weight:1.5,color:been?'#8a2a1c':'#1d1c19',fillColor:'#8a2a1c',fillOpacity:been?0.9:0})
-        .bindTooltip(`${p.name}${p.note?' · <i>'+p.note+'</i>':''}`).addTo(map);
-    }
+  const el = document.getElementById('map');
+  if(!WORLD){
+    try { WORLD = await (await fetch('world.json')).json(); }
+    catch(e){ el.innerHTML = '<p class="dim" style="padding:16px"><i>The map appears once the site is online.</i></p>'; return; }
   }
-  setTimeout(()=>map.invalidateSize(),50);
+  if(!el.querySelector('svg')) buildMap(el);
+  drawPins();
+}
+function buildMap(el){
+  let land='', lakes='', bord='', grat='';
+  for(const r of WORLD.land) if(Math.min(...r.map(p=>p[1])) > -60) land += ringPath(r)+'Z';   // skip Antarctica
+  for(const r of WORLD.lakes) lakes += ringPath(r)+'Z';
+  for(const r of WORLD.borders) bord += ringPath(r);
+  for(let lon=-180; lon<=180; lon+=15){ const [x]=MERC([lon,0]); const [,y0]=MERC([0,80]), [,y1]=MERC([0,-80]); grat += `M${x},${y0}L${x},${y1}`; }
+  for(let lat=-75; lat<=75; lat+=15){ const [,y]=MERC([0,lat]); grat += `M0,${y.toFixed(2)}L360,${y.toFixed(2)}`; }
+  el.innerHTML = `<svg viewBox="0 0 1 1" preserveAspectRatio="xMidYMid meet" aria-label="map of places">
+      <path class="grat" d="${grat}"/><path class="land" d="${land}"/><path class="lake" d="${lakes}"/><path class="border" d="${bord}"/>
+      <g id="pins"></g></svg>
+    <div class="mapbtns"><button data-z="0.7" aria-label="zoom in">+</button><button data-z="1.43" aria-label="zoom out">−</button></div>
+    <div class="credit">coastlines: Natural Earth</div>`;
+  const svg = el.querySelector('svg');
+  // default view: from the Atlantic to Iran, from Scandinavia to the Cape
+  const [x0,y0] = MERC([-22,62]), [x1,y1] = MERC([62,-38]);
+  MAPVB = {x:x0, y:y0, w:x1-x0, h:y1-y0};
+  const R = svg.getBoundingClientRect(), asp = (R.width||600)/(R.height||400);   // match the box's shape
+  if (MAPVB.w/MAPVB.h < asp) { const w = MAPVB.h*asp; MAPVB.x -= (w-MAPVB.w)/2; MAPVB.w = w; }
+  else { const h = MAPVB.w/asp; MAPVB.y -= (h-MAPVB.h)/2; MAPVB.h = h; }
+  const apply = () => { svg.setAttribute('viewBox', `${MAPVB.x} ${MAPVB.y} ${MAPVB.w} ${MAPVB.h}`); drawPins(); };
+  const zoom = (k, cx=MAPVB.x+MAPVB.w/2, cy=MAPVB.y+MAPVB.h/2) => {
+    const w = Math.max(6, Math.min(360, MAPVB.w*k)), kk = w/MAPVB.w;
+    MAPVB = {x: cx-(cx-MAPVB.x)*kk, y: cy-(cy-MAPVB.y)*kk, w, h: MAPVB.h*kk}; apply();
+  };
+  el.querySelectorAll('.mapbtns button').forEach(b => b.onclick = () => zoom(+b.dataset.z));
+  let drag = null;
+  svg.addEventListener('pointerdown', e => { drag = {x:e.clientX, y:e.clientY, vb:{...MAPVB}}; svg.setPointerCapture(e.pointerId); svg.classList.add('drag'); });
+  svg.addEventListener('pointermove', e => {
+    if(!drag) return; const r = svg.getBoundingClientRect(), s = Math.max(MAPVB.w/r.width, MAPVB.h/r.height);
+    MAPVB.x = drag.vb.x - (e.clientX-drag.x)*s; MAPVB.y = drag.vb.y - (e.clientY-drag.y)*s; apply();
+  });
+  const end = () => { drag = null; svg.classList.remove('drag'); };
+  svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+  svg.addEventListener('dblclick', e => { const r = svg.getBoundingClientRect(), s = Math.max(MAPVB.w/r.width, MAPVB.h/r.height);
+    zoom(0.6, MAPVB.x + MAPVB.w/2 + (e.clientX - r.left - r.width/2)*s, MAPVB.y + MAPVB.h/2 + (e.clientY - r.top - r.height/2)*s); });
+  svg.addEventListener('wheel', e => { if(!e.ctrlKey && !e.metaKey) return; e.preventDefault(); zoom(e.deltaY < 0 ? 0.85 : 1.18); }, {passive:false});
+  apply();
+}
+function drawPins(){
+  const g = document.getElementById('pins'); if(!g || !MAPVB) return;
+  const svg = g.ownerSVGElement, r = svg.getBoundingClientRect(), s = Math.max(MAPVB.w/(r.width||600), MAPVB.h/(r.height||400));
+  const rad = 4*s, fs = 12.5*s;
+  const pts = PLACES.map(p => MERC([+p.lon, +p.lat]));
+  g.innerHTML = PLACES.map((p, i) => { const [x,y] = pts[i], w = p.name.length*fs*0.48;
+    // put the label on the left if another pin sits where it would go
+    const left = pts.some(([qx,qy], j) => j!==i && qx > x && qx < x + rad*1.6 + w && Math.abs(qy-y) < fs*0.7);
+    return `<g><title>${p.name}${p.note?' · '+p.note:''}</title><circle class="pin ${p.status==='next'?'next':'been'}" cx="${x}" cy="${y}" r="${rad}"/>
+      <text class="plabel" x="${left ? x-rad*1.6 : x+rad*1.6}" y="${y+fs*0.35}" text-anchor="${left?'end':'start'}" font-size="${fs}" stroke-width="${3*s}">${p.name}</text></g>`; }).join('');
 }
 
 function renderListening(){
@@ -536,9 +574,9 @@ function renderListening(){
 }
 
 function renderNow(){
-  document.getElementById('nowDate').textContent = `Updated ${NOW.updated}.`;
-  document.getElementById('nowList').innerHTML = NOW.items.map(t=>`<li>${t}</li>`).join('');
-  document.getElementById('nowFact').innerHTML = NOW.fact;
+  document.getElementById('nowDate').textContent = NOW.updated ? `Updated ${fmtDate(NOW.updated)}.` : '';
+  document.getElementById('nowList').innerHTML = (NOW.items||[]).map(t=>`<li>${t}</li>`).join('');
+  document.getElementById('nowFact').innerHTML = NOW.fact || '';
 }
 
 const TITLES = {here:"Fatih Ağırakar", writing:"Writing · Fatih Ağırakar", elsewhere:"Elsewhere · Fatih Ağırakar",
@@ -556,9 +594,10 @@ function route(){
   if(page==="play" && window.__flyRedraw) setTimeout(window.__flyRedraw,0);
   window.scrollTo(0,0);
 }
-window.addEventListener('hashchange',route);
+window.addEventListener("hashchange",route);
+window.addEventListener("resize",()=>{ if(typeof drawPins==="function") drawPins(); });
 
-drawSpiral(); drawSpecimens(); renderListening(); renderNow();
+drawSpiral(); drawSpecimens();
 /* ================= FLY SOUTH: a swallow's autumn migration ================= */
 (() => {
   const c = document.getElementById('fly'), ctx = c.getContext('2d');
@@ -1120,7 +1159,7 @@ drawSpiral(); drawSpecimens(); renderListening(); renderNow();
   window.addEventListener('resize', () => window.__flyRedraw());
 })();
 
-route();
+loadContent().then(() => { renderListening(); renderNow(); route(); });
 </script>
 </body>
 </html>
