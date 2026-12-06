@@ -6,15 +6,11 @@
     },
     {
       "label": "email",
-      "url": "mailto:you@example.com"
+      "url": "fatih.agirakar@metu.edu.tr"
     },
     {
-      "label": "github",
-      "url": "https://github.com/agirakarfatih"
-    },
-    {
-      "label": "orcid",
-      "url": "https://orcid.org/0000-0000-0000-0000"
+      "label": "linkedin",
+      "url": "https://www.linkedin.com/in/fatihagirakar/"
     }
   ],
   "listening_intro": "<p>One record a week, usually something in an odd time signature.</p>",
