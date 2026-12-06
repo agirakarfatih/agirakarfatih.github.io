@@ -138,12 +138,12 @@ content:
     fields:
       - name: image
         label: Photo
-        description: "Tip: shrink big phone photos to about 2000 px wide before uploading, so the page stays fast."
+        description: "Frame it first at agirakarfatih.github.io/frame.html: drag, zoom, save, then upload the saved copy here."
         type: image
         required: true
       - name: focus
-        label: Which part to keep
-        description: "Every photo is shown in the same 3:2 frame. Pick the part that must stay in view; the rest is trimmed."
+        label: Which part to keep (if not framed)
+        description: "Only matters if you skip the framing page. Every photo is shown in the same 3:2 frame; pick the part that must stay in view."
         type: select
         default: center
         options:
