@@ -1,0 +1,56 @@
+{
+  "epigraph": "Life feels a bit like waking up somewhere completely unfamiliar. We are born into a strange, foreign world and slowly forget how strange it is. Science, for me, is the habit of not forgetting: of asking, again and again, where am I, and where have I landed?",
+  "epigraph_by": "a working philosophy",
+  "intro": "<p>I'm a physics undergraduate at METU in Ankara, with a minor in Computational Science &amp; Engineering. I make two-dimensional quantum materials and build the small instruments that measure things. Eventually I want to do experimental work on quantum hardware, and to help make good labs less of a privilege of geography.</p><p>Away from the lab I run, travel whenever I can, play video games, listen to far too much progressive metal, and keep coming back to Ursula K. Le Guin.</p>",
+  "research": [
+    {
+      "title": "2D heterostructures & quantum emitters",
+      "where": "Quantum Photonics Lab, Bilkent UNAM",
+      "text": "I stack TMDC and h-BN flakes by exfoliation and dry transfer, and look at them with PL and Raman spectroscopy. Currently: spectral diffusion of quantum emitters, and h-BN-encapsulated GeS. With İbrahim Sarpkaya."
+    },
+    {
+      "title": "An integrating picoammeter",
+      "where": "Surface Physics, Cavendish Laboratory, Cambridge (summer 2026)",
+      "text": "A new current-integrating readout for a helium detector: wiring, firmware, phase-locking, and a great deal of Allan deviation. Manuscript in preparation, with Boyao Liu and Bill Allison."
+    },
+    {
+      "title": "Simulations",
+      "where": "Hacettepe University & METU Environmental Photonics Group",
+      "text": "Molecular dynamics in GROMACS and OpenMM; FDTD of photonic structures in Lumerical."
+    },
+    {
+      "title": "Sea N Soil",
+      "where": "a team project presented at COP31",
+      "text": "Recovering nitrogen from wastewater and marine mucilage as organic fertiliser, using duckweed."
+    }
+  ],
+  "honours": [
+    {
+      "year": "2026",
+      "text": "TÜBİTAK 2224-D fellowship for international research"
+    },
+    {
+      "year": "2026",
+      "text": "IoP Nanoscience@Surfaces summer school, Cavendish Laboratory"
+    },
+    {
+      "year": "2024",
+      "text": "Google Quantum AI scholarship"
+    },
+    {
+      "year": "",
+      "text": "TÜBİTAK undergraduate research scholarship"
+    },
+    {
+      "year": "",
+      "text": "Nonlinear & quantum optics summer school"
+    },
+    {
+      "year": "",
+      "text": "Twice shortlisted for CERN Beamline for Schools"
+    }
+  ],
+  "elsewhere": "<p>I teach physics workshops in village schools with Young Guru Academy (so far in Bitlis, Hatay and Artvin; once we built a voice-controlled wheelchair). At METU I co-organise <em>Science with Conscience</em>, a small science festival, and help run QSB METU, our quantum student branch. Between 2020 and 2022 I wrote popular science for Evrim Ağacı.</p>",
+  "footnote_word": "Ankara",
+  "footnote": "Roughly 39.89° N, 32.78° E, for now."
+}
