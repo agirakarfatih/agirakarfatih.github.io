@@ -130,6 +130,30 @@ content:
         label: Short note
         type: string
 
+  - name: photos
+    label: Photos
+    type: file
+    path: content/photos.json
+    list: true
+    fields:
+      - name: image
+        label: Photo
+        description: "Tip: shrink big phone photos to about 2000 px wide before uploading, so the page stays fast."
+        type: image
+        required: true
+      - name: place
+        label: Place
+        description: "Write it exactly as on the map (Map entry), e.g. Bitlis. Then the photo shows up on that pin."
+        type: string
+      - name: date
+        label: Date
+        type: date
+        options:
+          format: yyyy-MM-dd
+      - name: note
+        label: Note
+        type: text
+
   - name: picks
     label: Listening
     type: file
