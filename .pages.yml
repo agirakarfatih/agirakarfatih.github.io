@@ -224,3 +224,35 @@ content:
         type: rich-text
         options:
           format: html
+
+  - name: site
+    label: Links & small texts
+    type: file
+    path: content/site.json
+    fields:
+      - name: links
+        label: Links at the top (cv, email, orcid…)
+        description: "Drag to reorder, delete or add your own. For email just write the address."
+        type: object
+        list: true
+        fields:
+          - name: label
+            label: Text shown
+            type: string
+            required: true
+          - name: url
+            label: Link
+            description: "A web address, an email address, or a file name like cv_fatih.pdf."
+            type: string
+          - name: file
+            label: …or upload a file (e.g. a new CV)
+            description: "If you upload something here it is used instead of the link above."
+            type: file
+      - name: listening_intro
+        label: Text at the top of Listening
+        type: rich-text
+        options:
+          format: html
+      - name: footer
+        label: Footer (bottom of every page)
+        type: string
