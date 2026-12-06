@@ -1,0 +1,4 @@
+{
+  "title": "Superposition",
+  "description": "<p>A hydrogen atom whose height is a qubit: it rides an upper track (|0⟩), a lower track (|1⟩), or both at once. Click, tap or press space to rise, and fly through the gates on the way. They act exactly as on a real qubit: <b>H</b> splits the atom across both tracks, and a second H makes the branches interfere back into one; <b>X</b> swaps the tracks; <b>Z</b> flips the sign of the lower branch, which changes nothing you can see until the next H, when it sends you to the lower track instead of the upper one; <b>R</b> rotates by 60°, giving 75/25 odds. If one branch hits something, the other survives and takes all the probability. Double slits are easy in a superposition, barriers can be tunnelled through with the printed chance, and lasers scatter a photon off you, which is a measurement. The superposition also decoheres on its own.</p>"
+}
