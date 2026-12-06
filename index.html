@@ -434,8 +434,11 @@ function spiralMotion(){
   if (!still) { svg.classList.add('ink'); setTimeout(() => svg.classList.remove('ink'), 4600); }
   const play = svg.querySelector(':scope > a[data-nav="play"]');
   if (!still && matchMedia('(hover: hover)').matches) {
-    play.addEventListener('mouseenter', () => spiralGo('hover'));
-    play.addEventListener('mouseleave', () => { if (SPZ.mode === 'hover') spiralGo('finish'); });
+    // only after resting on the square for a moment, so a quick click on "play" isn't disturbed
+    let dwell = null;
+    play.addEventListener('mouseenter', () => { dwell = setTimeout(() => spiralGo('hover'), 1300); });
+    play.addEventListener('mouseleave', () => { clearTimeout(dwell); if (SPZ.mode === 'hover') spiralGo('finish'); });
+    play.addEventListener('click', () => { clearTimeout(dwell); SPZ.mode = null; SPZ.t = 0; spiralView(0); });
   }
   const d = document.getElementById('deeper');
   if (d) d.addEventListener('click', e => { e.preventDefault(); if (still) return; spiralGo('once'); });
