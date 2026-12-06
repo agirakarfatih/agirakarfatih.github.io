@@ -129,9 +129,6 @@
   .pick .note{margin:12px 0 0;font-style:italic}
 
   /* play page */
-  .hbtn{position:absolute;right:12px;bottom:34px;width:46px;height:46px;border-radius:50%;border:1px solid #1a1814;background:#f6f1e3;
-        font:italic 21px "Newsreader",Georgia,serif;color:#1a1814;cursor:pointer;z-index:2}
-  .hbtn:hover{background:#e7dcc2}
   #flap{width:100%;aspect-ratio:16/10;display:block;border:1px solid #1a1814;outline:1px solid #1a1814;outline-offset:3px;touch-action:none;cursor:pointer}
   /* fly south */
   figure.flight{position:relative;margin:22px -40px 10px}
@@ -219,14 +216,15 @@
   <!-- ================= PLAY ================= -->
   <section class="page" data-page="play">
     <h1 class="pt">Superposition</h1>
-    <p>A small game about a swallow that can be in two places at once. Flap through the gaps with a click, a tap or the
-       space bar. Press <b>H</b> to put the bird in a superposition of two heights: if one branch hits a pillar, the
-       other survives and takes all the probability. Pillars with two narrow gaps are where this pays off. But dashed
-       <i>measure</i> pillars collapse you to one branch at random, and the superposition decoheres on its own.</p>
+    <p>A hydrogen atom on its way through the lab. Click, tap or press space to rise. Fly through the gates on the way:
+       <b>H</b> puts the atom in a superposition of two heights (a second H brings it back), <b>X</b> swaps the two
+       branches, and <b>Z</b> makes the upper branch more likely. If one branch hits something, the other survives and
+       takes all the probability. Double slits are easy in a superposition; potential barriers can be tunnelled through
+       with the chance printed under them; lasers scatter a photon and so measure you, collapsing you to one branch.
+       And the superposition decoheres on its own.</p>
     <figure class="flight">
       <canvas id="flap"></canvas>
       <div class="fly-over" id="flapOver"></div>
-      <button id="flapH" class="hbtn" aria-label="apply H gate">H</button>
     </figure>
     <p class="small" id="flapBest"></p>
     <div class="specimen" data-specimen="firefly"></div>
@@ -575,26 +573,21 @@ window.addEventListener("hashchange",route);
 window.addEventListener("resize",()=>{ if(typeof drawPins==="function") drawPins(); });
 
 drawSpiral(); drawSpecimens();
-/* ================= SUPERPOSITION: a flappy bird that can be in two places at once ================= */
+/* ================= SUPERPOSITION: a hydrogen atom that can be in two places at once ================= */
 (() => {
   const c = document.getElementById('flap'); if (!c) return;
   const ctx = c.getContext('2d'), over = document.getElementById('flapOver'), bestEl = document.getElementById('flapBest');
-  const W = 640, H = 400, X = 160, GROUND = H - 26;
+  const W = 640, H = 400, X = 160, FLOOR = H - 24, CEIL = 0;
   const INK = '#1d1c19', RED = '#8a2a1c', PAPER = '#f6f1e3', SERIF = '"Newsreader", Georgia, serif';
-  // physics, in units per step; the game always runs at 60 steps per second, whatever the screen's refresh rate
-  const STEP = 1000 / 60, G = 0.23, FLAP = -4.8, VMAX = 6.4, SPEED = 2.05, GAPEVERY = 230;
-  const SPREAD = 38, COHERE = 270, HCOOL = 22;
+  // physics per step; always 60 steps per second, whatever the screen's refresh rate
+  const STEP = 1000 / 60, G = 0.22, FLAP = -4.3, VMAX = 6, SPEED = 2.05, EVERY = 240;
+  const SPREAD = 40, COHERE = 300, R = 7;   // R: collision radius of the atom
   let S, raf = null, last = 0, acc = 0, best = 0, idleT = 0;
   try { best = +localStorage.getItem('flap.best') || 0; } catch (e) {}
 
-  // scenery: engraved hills and clouds, generated once
-  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const HILLS = Array.from({ length: 40 }, (_, i) => ({ x: i * 70, h: 30 + rnd() * 55, w: 90 + rnd() * 80 }));
-  const CLOUDS = Array.from({ length: 8 }, (_, i) => ({ x: i * 160 + rnd() * 80, y: 50 + rnd() * 110, s: 0.7 + rnd() * 0.6 }));
-
   function reset() {
-    S = { state: 'ready', y: H / 2 - 20, vy: 0, t: 0, dist: 0, walls: [], score: 0,
-          br: [{ off: 0, to: 0, p: 1 }], coh: 0, hcool: 0, msgs: [], flash: 0, puffs: [], wing: 0, rings: [] };
+    S = { state: 'ready', y: H / 2 - 10, vy: 0, t: 0, dist: 0, obs: [], gates: [], score: 0, made: 0,
+          br: [{ off: 0, to: 0, p: 1 }], coh: 0, flip: 0, msgs: [], flash: 0, rings: [], puffs: [] };
   }
   function fit() {
     const r = c.getBoundingClientRect(); if (!r.width) return false;
@@ -603,69 +596,111 @@ drawSpiral(); drawSpecimens();
     ctx.setTransform(c.width / W, 0, 0, c.height / H, 0, 0); return true;
   }
   const msg = t => S.msgs.push({ t, a: 1 });
+  const rand = (a, b) => a + Math.random() * (b - a);
 
-  function addWall() {
-    const n = S.score + S.walls.length, gap = Math.max(110, 146 - n * 1.3);
-    const r = Math.random();
-    let type = 'plain';
-    if (n > 3 && r < 0.2) type = 'measure';
-    else if (n > 5 && r < 0.42) type = 'double';
-    const w = { x: W + 40, w: 52, type, passed: false, measured: false };
-    if (type === 'double') {
-      // two narrow gaps exactly one branch-spacing apart: one bird squeezes through one, a superposition goes through both
-      const g = 58, m = 115 + Math.random() * (GROUND - 230);
-      w.gaps = [[m - SPREAD - g / 2, m - SPREAD + g / 2], [m + SPREAD - g / 2, m + SPREAD + g / 2]];
+  // ---------- obstacles and gates
+  function addObstacle() {
+    const n = S.made++, r = Math.random();
+    let type = n < 2 ? 'laser' : r < 0.36 ? 'laser' : r < 0.7 ? 'slit' : 'barrier';
+    const o = { type, x: W + 40, passed: false, done: false, tunnel: {} };
+    if (type === 'laser') {
+      o.w = 40; const gap = Math.max(112, 150 - n * 1.4), m = rand(80, FLOOR - 80);
+      o.gaps = [[m - gap / 2, m + gap / 2]];
+    } else if (type === 'slit') {
+      // two narrow slits exactly one branch-spacing apart: one atom fits through one, a superposition through both
+      o.w = 16; const g = 74, m = rand(120, FLOOR - 120);
+      o.gaps = [[m - SPREAD - g / 2, m - SPREAD + g / 2], [m + SPREAD - g / 2, m + SPREAD + g / 2]];
     } else {
-      const m = 90 + Math.random() * (GROUND - 180);
-      w.gaps = [[m - gap / 2, m + gap / 2]];
+      o.w = 24; const gap = Math.max(92, 118 - n), m = rand(80, FLOOR - 80);
+      o.gaps = [[m - gap / 2, m + gap / 2]];
+      o.T = Math.round(rand(0.3, 0.55) * 20) * 5;   // tunnelling probability, in percent
     }
-    S.walls.push(w);
+    S.obs.push(o);
+    // sometimes a gate floats in the space before the next obstacle
+    if (n > 0 && (type === 'slit' || Math.random() < 0.55)) {
+      const prev = S.obs[S.obs.length - 2], gc = gp => (gp[0][0] + gp[gp.length - 1][1]) / 2;
+      const y = Math.max(50, Math.min(FLOOR - 40, (gc(prev.gaps) + gc(o.gaps)) / 2 + rand(-40, 40)));
+      // before a double slit, an H is very likely, so a superposition is on offer
+      const k = Math.random(), type2 = (type === 'slit' && k < 0.85) ? 'H' : k < 0.5 ? 'H' : k < 0.75 ? 'Z' : 'X';
+      S.gates.push({ type: type2, x: o.x - EVERY / 2, y, taken: false });
+    }
   }
-  function flap() {
-    if (S.state !== 'play') return;
-    S.vy = FLAP; S.wing = 1;
-    for (const b of S.br) S.puffs.push({ x: X - 14, y: S.y + b.off + 4, r: 2, a: 0.6 });
-  }
-  function hadamard() {
-    if (S.state !== 'play' || S.hcool > 0) return;
-    S.hcool = HCOOL;
+  function solidAt(o, y) { return !o.gaps.some(([a, b]) => y - R > a && y + R < b); }
+  function overlaps(o) { return X + R > o.x && X - R < o.x + o.w; }
+
+  // ---------- quantum operations
+  function hGate() {
     if (S.br.length === 1) {
       const o = S.br[0].off;
       S.br = [{ off: o, to: o - SPREAD, p: 0.5 }, { off: o, to: o + SPREAD, p: 0.5 }];
       S.coh = COHERE; msg('H: superposition');
-    } else {   // H twice is the identity: the two branches interfere back into one bird
+    } else {
       const o = (S.br[0].to + S.br[1].to) / 2, cur = (S.br[0].off + S.br[1].off) / 2;
-      S.br = [{ off: cur, to: o, p: 1 }];
-      msg('H again: one bird');
+      S.br = [{ off: cur, to: o, p: 1 }]; msg('H again: one atom');
     }
+  }
+  function xGate() {
+    if (S.br.length === 2) { const p = S.br[0].p; S.br[0].p = S.br[1].p; S.br[1].p = p; msg('X: probabilities swapped'); }
+    else { S.flip = 90; msg('X: gravity flipped!'); }
+  }
+  function zGate() {
+    if (S.br.length === 2) {
+      const up = S.br[0].to < S.br[1].to ? S.br[0] : S.br[1], down = up === S.br[0] ? S.br[1] : S.br[0];
+      up.p = Math.min(0.9, up.p + 0.25); down.p = 1 - up.p; msg(`Z: upper branch now ${Math.round(up.p * 100)}%`);
+    } else msg('Z on one atom: a global phase, nothing changes');
   }
   function collapse(why) {
     if (S.br.length < 2) return;
-    const r = Math.random(); let acc2 = 0, pick = S.br[S.br.length - 1];
-    for (const b of S.br) { acc2 += b.p; if (r < acc2) { pick = b; break; } }
+    const r = Math.random(); let a = 0, pick = S.br[S.br.length - 1];
+    for (const b of S.br) { a += b.p; if (r < a) { pick = b; break; } }
     S.br = [{ off: pick.off, to: pick.off, p: 1 }];
     S.flash = 1; S.rings.push({ y: S.y + pick.off, r: 6, a: 1 }); msg(why);
   }
-  function hits(w, y) {
-    if (X + 10 < w.x - 5 || X - 12 > w.x + w.w + 5) return false;
-    return !w.gaps.some(([a, b]) => y - 6 > a && y + 6 < b);
+  function flap() {
+    if (S.state !== 'play') return;
+    S.vy = S.flip > 0 ? -FLAP : FLAP;
+    for (const b of S.br) S.puffs.push({ x: X - 10, y: S.y + b.off, r: 3, a: 0.5 });
   }
 
+  // ---------- simulation
   function step() {
     S.t++; S.dist += SPEED;
-    S.vy = Math.min(VMAX, S.vy + G); S.y += S.vy;
-    S.wing = Math.max(0, S.wing - 0.08);
-    for (const w of S.walls) w.x -= SPEED;
-    if (S.walls.length === 0 || S.walls[S.walls.length - 1].x < W + 40 - GAPEVERY) addWall();
-    S.walls = S.walls.filter(w => w.x + w.w > -20);
-    if (S.hcool > 0) S.hcool--;
+    const g = S.flip > 0 ? -G : G; if (S.flip > 0) S.flip--;
+    S.vy = Math.max(-VMAX, Math.min(VMAX, S.vy + g)); S.y += S.vy;
+    for (const o of S.obs) o.x -= SPEED;
+    for (const q of S.gates) q.x -= SPEED;
+    if (!S.obs.length || S.obs[S.obs.length - 1].x < W + 40 - EVERY) addObstacle();
+    S.obs = S.obs.filter(o => o.x + o.w > -20); S.gates = S.gates.filter(q => q.x > -30 && !q.taken);
     for (const b of S.br) b.off += (b.to - b.off) * 0.16;
     if (S.br.length > 1 && --S.coh <= 0) collapse('decohered');
-    for (const w of S.walls) {
-      if (w.type === 'measure' && !w.measured && X > w.x + w.w / 2) { w.measured = true; if (S.br.length > 1) collapse('measured'); }
-      if (!w.passed && X > w.x + w.w) { w.passed = true; S.score++; }
+
+    // gates: any branch can pick one up
+    for (const q of S.gates) {
+      if (q.taken || Math.abs(q.x - X) > 18) continue;
+      if (S.br.some(b => Math.abs(S.y + b.off - q.y) < 20)) {
+        q.taken = true; S.rings.push({ y: q.y, r: 8, a: 1 });
+        if (q.type === 'H') hGate(); else if (q.type === 'X') xGate(); else zGate();
+      }
     }
-    const alive = S.br.filter(b => { const y = S.y + b.off; return y > 8 && y < GROUND - 6 && !S.walls.some(w => hits(w, y)); });
+    // obstacles
+    for (const o of S.obs) {
+      if (o.type === 'laser' && !o.done && overlaps(o) && S.br.length > 1) { o.done = true; collapse('a photon scattered: measured'); }
+      if (!o.passed && X - R > o.x + o.w) { o.passed = true; S.score++; }
+    }
+    const alive = S.br.filter((b, i) => {
+      const y = S.y + b.off;
+      if (y < CEIL + R || y > FLOOR - R) return false;
+      for (const o of S.obs) {
+        if (!overlaps(o) || !solidAt(o, y)) continue;
+        if (o.type === 'barrier') {   // one roll per branch per barrier
+          const key = i + ':' + S.br.length;
+          if (o.tunnel[key] === undefined) { o.tunnel[key] = Math.random() * 100 < o.T; if (o.tunnel[key]) msg(`tunnelled! (${o.T}%)`); }
+          if (o.tunnel[key]) continue;
+        }
+        return false;
+      }
+      return true;
+    });
     if (alive.length < S.br.length) {
       if (alive.length) {
         const tot = alive.reduce((a, b) => a + b.p, 0); alive.forEach(b => b.p /= tot);
@@ -674,134 +709,129 @@ drawSpiral(); drawSpecimens();
       }
       S.br = alive;
     }
-    for (const p of S.puffs) { p.x -= SPEED * 0.6; p.r += 0.5; p.a -= 0.03; }
-    S.puffs = S.puffs.filter(p => p.a > 0);
-    for (const r of S.rings) { r.r += 1.6; r.a -= 0.035; } S.rings = S.rings.filter(r => r.a > 0);
-    S.msgs.forEach(m => m.a -= 0.011); S.msgs = S.msgs.filter(m => m.a > 0).slice(-2);
+    for (const p of S.puffs) { p.x -= SPEED * 0.6; p.r += 0.4; p.a -= 0.025; } S.puffs = S.puffs.filter(p => p.a > 0);
+    for (const r of S.rings) { r.r += 1.5; r.a -= 0.035; } S.rings = S.rings.filter(r => r.a > 0);
+    S.msgs.forEach(m => m.a -= 0.01); S.msgs = S.msgs.filter(m => m.a > 0).slice(-2);
     if (S.flash > 0) S.flash -= 0.04;
     if (!S.br.length) end();
   }
 
   // ---------- drawing
-  function drawScenery() {
+  function drawBackground() {
     ctx.fillStyle = PAPER; ctx.fillRect(0, 0, W, H);
-    // clouds: scalloped outlines, slow parallax
-    ctx.strokeStyle = 'rgba(29,28,25,.22)'; ctx.lineWidth = 1;
-    for (const cl of CLOUDS) {
-      const x = ((cl.x - S.dist * 0.12) % (W + 200) + W + 200) % (W + 200) - 100, y = cl.y, s = cl.s;
-      ctx.beginPath();
-      ctx.arc(x, y, 12 * s, Math.PI, 0); ctx.arc(x + 18 * s, y - 6 * s, 15 * s, Math.PI, 0); ctx.arc(x + 38 * s, y, 11 * s, Math.PI, 0);
-      ctx.moveTo(x - 12 * s, y); ctx.lineTo(x + 49 * s, y); ctx.stroke();
-    }
-    // hills: hatched silhouettes, medium parallax
-    const off = S.dist * 0.35;
-    for (const h of HILLS) {
-      const x = ((h.x - off) % (HILLS.length * 70) + HILLS.length * 70) % (HILLS.length * 70) - 120;
-      if (x > W + 120) continue;
-      ctx.beginPath(); ctx.moveTo(x - h.w / 2, GROUND); ctx.quadraticCurveTo(x, GROUND - h.h * 2, x + h.w / 2, GROUND);
-      ctx.fillStyle = '#efe7d4'; ctx.fill(); ctx.strokeStyle = 'rgba(29,28,25,.3)'; ctx.stroke();
-      ctx.save(); ctx.clip(); ctx.strokeStyle = 'rgba(29,28,25,.13)';
-      for (let k = x; k < x + h.w / 2; k += 4) { ctx.beginPath(); ctx.moveTo(k, GROUND); ctx.lineTo(k - 12, GROUND - 40); ctx.stroke(); }
-      ctx.restore();
-    }
-    // ground with grass ticks
-    ctx.fillStyle = '#e9dfc7'; ctx.fillRect(0, GROUND, W, H - GROUND);
-    ctx.strokeStyle = INK; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(0, GROUND + .5); ctx.lineTo(W, GROUND + .5); ctx.stroke();
-    ctx.strokeStyle = 'rgba(29,28,25,.4)'; ctx.lineWidth = .8;
-    const g0 = -(S.dist % 14);
-    for (let x = g0; x < W; x += 14) { ctx.beginPath(); ctx.moveTo(x, GROUND + 7); ctx.lineTo(x + 3, GROUND + 2); ctx.moveTo(x + 6, GROUND + 14); ctx.lineTo(x + 9, GROUND + 9); ctx.stroke(); }
+    // graph paper, scrolling slowly
+    const o1 = -(S.dist * 0.3 % 20);
+    ctx.lineWidth = 1;
+    for (let x = o1; x < W; x += 20) { ctx.strokeStyle = (Math.round((x - o1) / 20) % 5 === 0) ? 'rgba(138,42,28,.10)' : 'rgba(138,42,28,.05)'; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, FLOOR); ctx.stroke(); }
+    for (let y = 0; y < FLOOR; y += 20) { ctx.strokeStyle = (y % 100 === 0) ? 'rgba(138,42,28,.10)' : 'rgba(138,42,28,.05)'; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+    // optical table along the bottom: a grid of tapped holes
+    ctx.fillStyle = '#e6dcc4'; ctx.fillRect(0, FLOOR, W, H - FLOOR);
+    ctx.strokeStyle = INK; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(0, FLOOR + .5); ctx.lineTo(W, FLOOR + .5); ctx.stroke();
+    const o2 = -(S.dist % 16);
+    ctx.fillStyle = 'rgba(29,28,25,.45)';
+    for (let x = o2; x < W; x += 16) for (const y of [FLOOR + 8, FLOOR + 17]) { ctx.beginPath(); ctx.arc(x + (y > FLOOR + 10 ? 8 : 0), y, 1.6, 0, 7); ctx.fill(); }
   }
-  function pillar(x, w, a, b, capTop, capBot, dashed) {
-    if (b - a < 1) return;
-    ctx.fillStyle = '#f1e9d6'; ctx.fillRect(x, a, w, b - a);
-    // shading on the right, fluting lines
-    ctx.save(); ctx.beginPath(); ctx.rect(x + w * 0.62, a, w * 0.38, b - a); ctx.clip();
-    ctx.strokeStyle = 'rgba(29,28,25,.28)'; ctx.lineWidth = .7;
-    for (let k = a - w; k < b; k += 4) { ctx.beginPath(); ctx.moveTo(x + w * 0.62, k); ctx.lineTo(x + w, k + w * 0.38); ctx.stroke(); }
-    ctx.restore();
-    ctx.strokeStyle = 'rgba(29,28,25,.35)'; ctx.lineWidth = .7;
-    for (const f of [0.22, 0.4, 0.58]) { ctx.beginPath(); ctx.moveTo(x + w * f, a); ctx.lineTo(x + w * f, b); ctx.stroke(); }
-    ctx.strokeStyle = INK; ctx.lineWidth = 1.2; if (dashed) ctx.setLineDash([6, 4]);
-    ctx.strokeRect(x + .5, a, w - 1, b - a); ctx.setLineDash([]);
-    // capitals next to the gap
-    const cap = (yy, up) => {
-      ctx.fillStyle = '#e8dcc0'; ctx.fillRect(x - 5, yy - (up ? 12 : 0), w + 10, 12);
-      ctx.strokeStyle = INK; ctx.lineWidth = 1.2; if (dashed) ctx.setLineDash([6, 4]);
-      ctx.strokeRect(x - 4.5, yy - (up ? 12 : 0) + .5, w + 9, 11); ctx.setLineDash([]);
-      ctx.strokeStyle = 'rgba(29,28,25,.35)'; ctx.lineWidth = .7; ctx.beginPath(); ctx.moveTo(x - 4, yy + (up ? -6 : 6)); ctx.lineTo(x + w + 4, yy + (up ? -6 : 6)); ctx.stroke();
-    };
-    if (capTop) cap(b, true);
-    if (capBot) cap(a, false);
+  function hatchRect(x, y, w, h, fill, step2) {
+    if (h < 1) return;
+    ctx.fillStyle = fill; ctx.fillRect(x, y, w, h);
+    ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.strokeStyle = 'rgba(29,28,25,.35)'; ctx.lineWidth = .7;
+    for (let k = y - w; k < y + h; k += step2) { ctx.beginPath(); ctx.moveTo(x, k); ctx.lineTo(x + w, k + w); ctx.stroke(); }
+    ctx.restore(); ctx.strokeStyle = INK; ctx.lineWidth = 1.2; ctx.strokeRect(x + .5, y + .5, w - 1, h - 1);
   }
-  function drawWall(w) {
-    const segs = []; let top = 0;
-    for (const [a, b] of w.gaps) { segs.push([top, a]); top = b; } segs.push([top, GROUND]);
-    segs.forEach(([a, b], i) => pillar(w.x, w.w, a, b, i < segs.length - 1, i > 0, w.type === 'measure'));
-    if (w.type === 'measure') {   // a detector beam across the gap
-      const [a, b] = w.gaps[0], pulse = 0.45 + 0.35 * Math.sin(S.t * 0.15);
-      ctx.strokeStyle = `rgba(138,42,28,${pulse})`; ctx.lineWidth = 1.2; ctx.setLineDash([4, 4]);
-      ctx.beginPath(); ctx.moveTo(w.x + w.w / 2, a); ctx.lineTo(w.x + w.w / 2, b); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle = RED; ctx.font = `italic 14px ${SERIF}`; ctx.textAlign = 'center';
-      ctx.fillText('measure', w.x + w.w / 2, a - 18); ctx.textAlign = 'left';
-    }
-  }
-  function drawBird(y, p, tilt) {
-    ctx.save(); ctx.translate(X, y); ctx.rotate(tilt); ctx.globalAlpha = 0.28 + 0.72 * p;
-    const wingUp = S.state === 'play' ? S.wing : 0.5 + 0.5 * Math.sin(idleT * 0.12);
-    // tail streamers
-    ctx.fillStyle = '#1f2436';
-    ctx.beginPath(); ctx.moveTo(-8, -1); ctx.quadraticCurveTo(-20, -5, -31, -10); ctx.lineTo(-16, 0); ctx.quadraticCurveTo(-22, 5, -30, 9); ctx.lineTo(-8, 3); ctx.closePath(); ctx.fill();
-    // back wing
-    ctx.fillStyle = '#2b3147';
-    ctx.beginPath(); ctx.moveTo(-2, -2); ctx.quadraticCurveTo(-10, -6 - 10 * wingUp, -20, -9 - 12 * wingUp); ctx.lineTo(4, -2); ctx.closePath(); ctx.fill();
-    // body and head
-    ctx.fillStyle = '#1f2436'; ctx.beginPath(); ctx.ellipse(0, 0, 12, 5.5, -0.05, 0, 7); ctx.fill();
-    ctx.beginPath(); ctx.arc(10, -1.5, 4.6, 0, 7); ctx.fill();
-    // pale belly, red face, eye, beak
-    ctx.fillStyle = '#ece3cf'; ctx.beginPath(); ctx.ellipse(1, 2.4, 9, 2.8, 0, 0, Math.PI); ctx.fill();
-    ctx.fillStyle = RED; ctx.beginPath(); ctx.arc(13, 0.5, 2.1, 0, 7); ctx.fill();
-    ctx.fillStyle = '#f6f1e3'; ctx.beginPath(); ctx.arc(11.2, -2.6, 1, 0, 7); ctx.fill();
-    ctx.fillStyle = '#1f2436'; ctx.beginPath(); ctx.moveTo(14, -2.5); ctx.lineTo(18, -1.2); ctx.lineTo(14, 0); ctx.fill();
-    // front wing
-    ctx.fillStyle = '#151927';
-    ctx.beginPath(); ctx.moveTo(-3, -1); ctx.quadraticCurveTo(-8, 4 - 16 * wingUp + 8, -24, 6 - 22 * wingUp + 8); ctx.quadraticCurveTo(-10, 2, 5, -1); ctx.closePath(); ctx.fill();
-    ctx.restore();
-  }
-  function drawBranches(tilt) {
-    if (S.br.length > 1) {
-      // probability clouds behind each branch
-      for (const b of S.br) {
-        const y = S.y + b.off, g = ctx.createRadialGradient(X, y, 2, X, y, 34);
-        g.addColorStop(0, `rgba(138,42,28,${0.22 * b.p})`); g.addColorStop(1, 'rgba(138,42,28,0)');
-        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X, y, 34, 0, 7); ctx.fill();
+  function drawLaser(o) {
+    const [a, b] = o.gaps[0], x = o.x, w = o.w;
+    // emitter on the ceiling and floor, beam dumps at the opening
+    hatchRect(x - 4, 0, w + 8, 16, '#e8dcc0', 5); hatchRect(x - 4, FLOOR - 16, w + 8, 16, '#e8dcc0', 5);
+    hatchRect(x + 4, a - 10, w - 8, 10, '#d9cdb1', 3); hatchRect(x + 4, b, w - 8, 10, '#d9cdb1', 3);
+    for (const bx of [x + 10, x + w / 2, x + w - 10]) {
+      const f = 0.65 + 0.35 * Math.sin(S.t * 0.35 + bx);
+      for (const [y0, y1] of [[16, a - 10], [b + 10, FLOOR - 16]]) {
+        ctx.strokeStyle = `rgba(200,40,30,${0.16 * f})`; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(bx, y0); ctx.lineTo(bx, y1); ctx.stroke();
+        ctx.strokeStyle = `rgba(170,30,20,${0.85 * f})`; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(bx, y0); ctx.lineTo(bx, y1); ctx.stroke();
       }
-      // a little wave joining them
+    }
+  }
+  function drawSlit(o) {
+    let top = 0;
+    for (const [a, b] of o.gaps) { hatchRect(o.x, top, o.w, a - top, '#efe6d2', 4); top = b; }
+    hatchRect(o.x, top, o.w, FLOOR - top, '#efe6d2', 4);
+    ctx.fillStyle = 'rgba(29,28,25,.55)'; ctx.font = `italic 13px ${SERIF}`; ctx.textAlign = 'center';
+    ctx.fillText('double slit', o.x + o.w / 2, o.gaps[0][0] - 8); ctx.textAlign = 'left';
+  }
+  function drawBarrier(o) {
+    const [a, b] = o.gaps[0];
+    for (const [y0, y1] of [[0, a], [b, FLOOR]]) {
+      ctx.fillStyle = 'rgba(138,42,28,.07)'; ctx.fillRect(o.x, y0, o.w, y1 - y0);
+      ctx.save(); ctx.beginPath(); ctx.rect(o.x, y0, o.w, y1 - y0); ctx.clip();
+      ctx.strokeStyle = 'rgba(138,42,28,.35)'; ctx.lineWidth = .7;
+      for (let k = y0; k < y1; k += 5) { ctx.beginPath(); ctx.moveTo(o.x, k); ctx.lineTo(o.x + o.w, k); ctx.stroke(); }
+      ctx.restore();
+      ctx.strokeStyle = RED; ctx.lineWidth = 1.3; ctx.setLineDash([5, 3]); ctx.strokeRect(o.x + .5, y0, o.w - 1, y1 - y0); ctx.setLineDash([]);
+    }
+    ctx.fillStyle = RED; ctx.font = `italic 13px ${SERIF}`; ctx.textAlign = 'center';
+    ctx.fillText(`T ≈ ${o.T}%`, o.x + o.w / 2, b + 18); ctx.fillText('V₀', o.x + o.w / 2, a - 8); ctx.textAlign = 'left';
+  }
+  function drawGate(q) {
+    const y = q.y + Math.sin(S.t * 0.07 + q.x * 0.05) * 3, s = 24;
+    ctx.strokeStyle = 'rgba(29,28,25,.4)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(q.x - 26, y); ctx.lineTo(q.x + 26, y); ctx.stroke();
+    const g = ctx.createRadialGradient(q.x, y, 4, q.x, y, 28); g.addColorStop(0, 'rgba(138,42,28,.18)'); g.addColorStop(1, 'rgba(138,42,28,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(q.x, y, 28, 0, 7); ctx.fill();
+    ctx.fillStyle = '#fbfaf6'; ctx.fillRect(q.x - s / 2, y - s / 2, s, s);
+    ctx.strokeStyle = INK; ctx.lineWidth = 1.3; ctx.strokeRect(q.x - s / 2, y - s / 2, s, s);
+    ctx.fillStyle = INK; ctx.font = `italic 17px ${SERIF}`; ctx.textAlign = 'center'; ctx.fillText(q.type, q.x, y + 6); ctx.textAlign = 'left';
+  }
+  function drawAtom(y, p) {
+    ctx.save(); ctx.translate(X, y); ctx.globalAlpha = 0.3 + 0.7 * p;
+    const t = S.state === 'play' ? S.t : idleT, th = t * 0.14;
+    ctx.rotate(-0.35 + S.vy * 0.02);
+    ctx.strokeStyle = 'rgba(29,28,25,.6)'; ctx.lineWidth = 1; ctx.setLineDash([2.5, 2.5]);
+    ctx.beginPath(); ctx.ellipse(0, 0, 23, 9.5, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+    const ex = 23 * Math.cos(th), ey = 9.5 * Math.sin(th), front = Math.sin(th) > 0;
+    const electron = () => {
+      for (let k = 5; k >= 1; k--) { const tt = th - k * 0.16; ctx.fillStyle = `rgba(29,28,25,${0.07 * (6 - k)})`; ctx.beginPath(); ctx.arc(23 * Math.cos(tt), 9.5 * Math.sin(tt), 2.4, 0, 7); ctx.fill(); }
+      ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(ex, ey, 3.4, 0, 7); ctx.fill();
+    };
+    if (!front) electron();
+    ctx.rotate(0.35 - S.vy * 0.02);
+    ctx.beginPath(); ctx.arc(0, 0, 8, 0, 7); ctx.fillStyle = '#c98a7a'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-3.5, 0); ctx.lineTo(3.5, 0); ctx.moveTo(0, -3.5); ctx.lineTo(0, 3.5); ctx.stroke();
+    ctx.rotate(-0.35 + S.vy * 0.02);
+    if (front) electron();
+    ctx.restore();
+  }
+  function drawBranches() {
+    if (S.br.length > 1) {
+      for (const b of S.br) {
+        const y = S.y + b.off, gr = ctx.createRadialGradient(X, y, 2, X, y, 34);
+        gr.addColorStop(0, `rgba(138,42,28,${0.2 * b.p})`); gr.addColorStop(1, 'rgba(138,42,28,0)');
+        ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(X, y, 34, 0, 7); ctx.fill();
+      }
       const y0 = S.y + S.br[0].off, y1 = S.y + S.br[1].off;
       ctx.strokeStyle = 'rgba(138,42,28,.45)'; ctx.lineWidth = 1; ctx.beginPath();
-      for (let k = 0; k <= 24; k++) { const yy = y0 + (y1 - y0) * k / 24, xx = X - 2 + 4 * Math.sin(k * 0.9 + S.t * 0.3); k ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); }
+      for (let k = 0; k <= 24; k++) { const yy = y0 + (y1 - y0) * k / 24, xx = X - 24 + 4 * Math.sin(k * 0.9 + S.t * 0.3); k ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); }
       ctx.stroke();
     }
     for (const b of S.br) {
-      drawBird(S.y + b.off, b.p, tilt);
-      if (S.br.length > 1) { ctx.fillStyle = 'rgba(29,28,25,.7)'; ctx.font = `italic 13px ${SERIF}`; ctx.fillText(`${Math.round(b.p * 100)}%`, X + 20, S.y + b.off - 10); }
+      drawAtom(S.y + b.off, b.p);
+      if (S.br.length > 1) { ctx.fillStyle = 'rgba(29,28,25,.75)'; ctx.font = `italic 13px ${SERIF}`; ctx.fillText(`${Math.round(b.p * 100)}%`, X + 28, S.y + b.off + 4); }
     }
   }
   function draw() {
     ctx.clearRect(0, 0, W, H);
-    drawScenery();
-    S.walls.forEach(drawWall);
-    for (const p of S.puffs) { ctx.strokeStyle = `rgba(29,28,25,${p.a * 0.5})`; ctx.lineWidth = .8; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0.5, 2.6); ctx.stroke(); }
+    drawBackground();
+    for (const o of S.obs) (o.type === 'laser' ? drawLaser : o.type === 'slit' ? drawSlit : drawBarrier)(o);
+    S.gates.forEach(drawGate);
+    for (const p of S.puffs) { ctx.strokeStyle = `rgba(29,28,25,${p.a * 0.5})`; ctx.lineWidth = .8; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.stroke(); }
     for (const r of S.rings) { ctx.strokeStyle = `rgba(138,42,28,${r.a})`; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(X, r.y, r.r, 0, 7); ctx.stroke(); }
-    const tilt = S.state === 'play' ? Math.max(-0.45, Math.min(0.6, S.vy * 0.08)) : 0;
-    drawBranches(tilt);
+    drawBranches();
     if (S.flash > 0) { ctx.fillStyle = `rgba(138,42,28,${0.1 * S.flash})`; ctx.fillRect(0, 0, W, H); }
     if (S.state === 'ready') return;
-    // score, big and centred
     ctx.textAlign = 'center'; ctx.fillStyle = INK; ctx.font = `36px ${SERIF}`;
     ctx.lineWidth = 4; ctx.strokeStyle = PAPER; ctx.strokeText(S.score, W / 2, 48); ctx.fillText(S.score, W / 2, 48);
     ctx.font = `italic 14px ${SERIF}`; ctx.fillStyle = '#55524a';
-    ctx.fillText(S.br.length > 1 ? 'superposition' : 'one bird', W / 2, 68);
-    if (S.br.length > 1) {   // coherence left
+    const state = S.flip > 0 ? 'gravity flipped' : S.br.length > 1 ? 'superposition' : 'one atom';
+    ctx.fillText(state, W / 2, 68);
+    if (S.br.length > 1) {
       ctx.strokeStyle = 'rgba(29,28,25,.2)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(W / 2 - 40, 77.5); ctx.lineTo(W / 2 + 40, 77.5); ctx.stroke();
       ctx.strokeStyle = RED; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(W / 2 - 40, 77.5); ctx.lineTo(W / 2 - 40 + 80 * S.coh / COHERE, 77.5); ctx.stroke();
     }
@@ -817,7 +847,7 @@ drawSpiral(); drawSpecimens();
     if (!last) last = ts;
     acc += Math.min(100, ts - last); last = ts;
     if (S.state === 'play') { while (acc >= STEP && S.state === 'play') { step(); acc -= STEP; } }
-    else { idleT += 1; acc = 0; S.y = H / 2 - 20 + Math.sin(idleT * 0.05) * 6; }
+    else { idleT += 1; acc = 0; S.y = H / 2 - 10 + Math.sin(idleT * 0.05) * 6; }
     draw();
     if (S.state !== 'over') raf = requestAnimationFrame(loop);
   }
@@ -825,24 +855,22 @@ drawSpiral(); drawSpecimens();
   function show(html) {
     over.innerHTML = html; over.classList.remove('hide');
     const b = over.querySelector('button'); if (b) b.onclick = start;
-    bestEl.textContent = best ? `Best so far: ${best} walls.` : '';
+    bestEl.textContent = best ? `Best so far: ${best}.` : '';
   }
-  function start() { reset(); S.state = 'play'; S.vy = FLAP; S.wing = 1; acc = 0; over.classList.add('hide'); kick(); }
+  function start() { reset(); S.state = 'play'; S.vy = FLAP; acc = 0; over.classList.add('hide'); kick(); }
   function end() {
     S.state = 'over'; draw();
     const nb = S.score > best; if (nb) { best = S.score; try { localStorage.setItem('flap.best', best); } catch (e) {} }
-    show(`<h3>Collapsed.</h3><p>${S.score} wall${S.score === 1 ? '' : 's'}${nb ? ', a new best' : ''}. Superposition is a shield, but measurement and time both take it away.</p><button>Fly again</button>`);
+    show(`<h3>Collapsed.</h3><p>${S.score} obstacle${S.score === 1 ? '' : 's'}${nb ? ', a new best' : ''}. Collect an H before a double slit; lasers measure you, and time decoheres you.</p><button>Try again</button>`);
   }
   c.addEventListener('pointerdown', e => { e.preventDefault(); if (S.state === 'play') flap(); });
-  document.getElementById('flapH').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); hadamard(); });
   window.addEventListener('keydown', e => {
     if (!c.offsetParent) return;
     if (e.code === 'Space' || e.key === 'ArrowUp') { e.preventDefault(); if (S.state === 'play') flap(); else if (!over.classList.contains('hide')) start(); }
-    if (e.key === 'h' || e.key === 'H') hadamard();
   });
   reset();
-  show(`<h3>Superposition</h3><p>Space or tap to flap. <b>H</b> splits the bird into two branches; <b>H</b> again brings them back together.
-        Dashed <i>measure</i> pillars collapse you to one branch at random.</p><button>Start</button>`);
+  show(`<h3>Superposition</h3><p>A hydrogen atom on its way through the lab. Space, click or tap to rise.
+        Fly through the <b>H</b>, <b>X</b> and <b>Z</b> gates to change its quantum state.</p><button>Start</button>`);
   window.__flapRedraw = () => { if (!fit()) return; draw(); kick(); };
   window.addEventListener('resize', () => window.__flapRedraw());
 })();
