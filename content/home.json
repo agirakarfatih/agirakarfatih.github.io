@@ -11,17 +11,12 @@
     {
       "title": "An integrating picoammeter",
       "where": "Surface Physics, Cavendish Laboratory, Cambridge (summer 2026)",
-      "text": "A new current-integrating readout for a helium detector: wiring, firmware, phase-locking, and a great deal of Allan deviation. Manuscript in preparation, with Boyao Liu and Bill Allison."
+      "text": "A new current-integrating readout for a helium detector: wiring, firmware, phase-locking, optical connection."
     },
     {
       "title": "Simulations",
       "where": "Hacettepe University & METU Environmental Photonics Group",
       "text": "Molecular dynamics in GROMACS and OpenMM; FDTD of photonic structures in Lumerical."
-    },
-    {
-      "title": "Sea N Soil",
-      "where": "a team project presented at COP31",
-      "text": "Recovering nitrogen from wastewater and marine mucilage as organic fertiliser, using duckweed."
     }
   ],
   "honours": [
@@ -47,7 +42,7 @@
       "text": "Twice shortlisted for CERN Beamline for Schools"
     }
   ],
-  "elsewhere": "<p>I teach physics workshops in village schools with Young Guru Academy (so far in Bitlis, Hatay and Artvin; once we built a voice-controlled wheelchair). At METU I co-organise <em>Science with Conscience</em>, a small science festival, and help run QSB METU, our quantum student branch. Between 2020 and 2022 I wrote popular science for Evrim Ağacı.</p>",
+  "elsewhere": "<p>As a volunteer in YGA I try to teach science to children in disadvantages areas of Turkey (Hatay, Bitlis, Artvin so far). </p>",
   "footnote_word": "Ankara",
   "footnote": "Roughly 39.89° N, 32.78° E, for now."
 }
