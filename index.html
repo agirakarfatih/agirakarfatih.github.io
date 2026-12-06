@@ -128,6 +128,27 @@
   .pick .a{font-size:18px;color:var(--soft)}
   .pick .note{margin:12px 0 0;font-style:italic}
 
+  /* play page */
+  .game{display:none} .game.on{display:block}
+  .qfig{margin:18px 0 10px}
+  #qgrid{display:block;width:min(100%,360px);margin:0 auto;background:#f3ecda;outline:1px solid #1a1814;outline-offset:4px}
+  #qgrid .qwire{stroke:#1a1814;stroke-width:.35;opacity:.45}
+  #qgrid .q{cursor:pointer}
+  #qgrid .qring{fill:#f3ecda;stroke:#1a1814;stroke-width:.6;transition:fill .25s}
+  #qgrid .q:hover .qring{fill:#e7dcc2}
+  #qgrid .q.one .qring{fill:#ecd3c9}
+  #qgrid .qhint{fill:none;stroke:var(--red);stroke-width:.6;stroke-dasharray:1.5 1.5;opacity:0}
+  #qgrid .q.hinted .qhint{opacity:1}
+  #qgrid .qarrow{stroke:#1a1814;stroke-width:.7;fill:none;stroke-linecap:round;transition:transform .35s ease;transform-box:fill-box;transform-origin:center}
+  #qgrid .q.one .qarrow{transform:rotate(180deg);stroke:var(--red)}
+  .qfig figcaption{max-width:360px;margin:16px auto 0}
+  .qbar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:16px;color:var(--soft)}
+  .qbar button,.tabs button{font:inherit;font-size:16px;background:none;border:none;padding:0 2px;color:var(--ink);cursor:pointer;text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px}
+  .qbar button:hover{color:var(--red)} .qbar button.on{color:var(--red);text-decoration-color:var(--red)}
+  .hbtn{position:absolute;right:12px;bottom:12px;width:44px;height:44px;border-radius:50%;border:1px solid #1a1814;background:#f3ecda;
+        font:italic 20px "Newsreader",Georgia,serif;color:#1a1814;cursor:pointer}
+  .hbtn:hover{background:#e7dcc2}
+  #flap{width:100%;aspect-ratio:16/10;display:block;border:1px solid var(--rule);touch-action:none;cursor:pointer}
   /* fly south */
   figure.flight{position:relative;margin:22px -40px 10px}
   @media (max-width:760px){ figure.flight{margin:22px 0 10px} }
@@ -214,14 +235,57 @@
 
   <!-- ================= PLAY ================= -->
   <section class="page" data-page="play">
-    <h1 class="pt">Fly south</h1>
-    <p>Every autumn the swallows leave Bursa for the far side of the Sahara. Take one there. Steer with the mouse,
-       a finger or the arrow keys. The corner map shows where you really are.</p>
-    <figure class="flight">
-      <canvas id="fly"></canvas>
-      <div class="fly-over" id="flyOver"></div>
-    </figure>
-    <p class="small" id="flyBest"></p>
+    <h1 class="pt">Play</h1>
+    <div class="tabs" id="gameTabs">
+      <a href="#/play/qubits" data-game="qubits">ground state</a>
+      <a href="#/play/flap" data-game="flap">superposition</a>
+      <a href="#/play/fly" data-game="fly">fly south</a>
+    </div>
+
+    <div class="game" data-game="qubits">
+      <p>A register of qubits, some flipped to |1⟩. Clicking a qubit applies an X gate to it <i>and</i> to its neighbours.
+         Bring the whole register back to the ground state |0⟩.</p>
+      <figure class="qfig">
+        <svg id="qgrid" viewBox="0 0 100 100" aria-label="qubit grid"></svg>
+        <figcaption>
+          <div class="qbar">
+            <span>size
+              <button class="qsize" data-n="3">3×3</button>
+              <button class="qsize" data-n="4">4×4</button>
+              <button class="qsize" data-n="5">5×5</button></span>
+            <span><button id="qhint">hint</button> · <button id="qnew">new register</button></span>
+          </div>
+          <div id="qstatus" class="small"></div>
+        </figcaption>
+      </figure>
+      <p class="small">Each click flips a fixed pattern of qubits, and two clicks on the same qubit cancel out, so a
+         solution is just a set of qubits to press, in any order. Finding it is linear algebra over GF(2), the
+         two-element field, which is what the hint button does.</p>
+    </div>
+
+    <div class="game" data-game="flap">
+      <p>Fly through the gaps. Click, tap or press space to flap. Press <b>H</b> (or the H button) to put the bird in a
+         superposition of two heights: if one branch hits a wall, the other survives and takes all the probability.
+         Walls with two narrow gaps are where this pays off: one bird can squeeze through one gap, a superposition
+         goes through both. But <i>measure</i> walls collapse you to one branch at random, and the superposition
+         decoheres on its own.</p>
+      <figure class="flight">
+        <canvas id="flap"></canvas>
+        <div class="fly-over" id="flapOver"></div>
+        <button id="flapH" class="hbtn" aria-label="apply H gate">H</button>
+      </figure>
+      <p class="small" id="flapBest"></p>
+    </div>
+
+    <div class="game" data-game="fly">
+      <p>Every autumn the swallows leave Bursa for the far side of the Sahara. Take one there. Steer with the mouse,
+         a finger or the arrow keys. The corner map shows where you really are.</p>
+      <figure class="flight">
+        <canvas id="fly"></canvas>
+        <div class="fly-over" id="flyOver"></div>
+      </figure>
+      <p class="small" id="flyBest"></p>
+    </div>
     <div class="specimen" data-specimen="firefly"></div>
   </section>
 </main>
@@ -550,7 +614,7 @@ function renderNow(){
 }
 
 const TITLES = {here:"Fatih Ağırakar", writing:"Writing · Fatih Ağırakar", elsewhere:"Elsewhere · Fatih Ağırakar",
-                listening:"Listening · Fatih Ağırakar", now:"Now · Fatih Ağırakar", play:"Fly south · Fatih Ağırakar"};
+                listening:"Listening · Fatih Ağırakar", now:"Now · Fatih Ağırakar", play:"Play · Fatih Ağırakar"};
 function route(){
   const parts = location.hash.replace(/^#\/?/,'').split('/');
   let page = parts[0] || "here";
@@ -561,7 +625,12 @@ function route(){
   document.body.classList.toggle('inner', page!=='here');
   if(page==="writing") renderWriting(parts[1]);
   if(page==="elsewhere") renderMap();
-  if(page==="play" && window.__flyRedraw) setTimeout(window.__flyRedraw,0);
+  if(page==="play"){
+    const g = ['qubits','flap','fly'].includes(parts[1]) ? parts[1] : 'qubits';
+    document.querySelectorAll('.game').forEach(d=>d.classList.toggle('on', d.dataset.game===g));
+    document.querySelectorAll('#gameTabs a').forEach(a=>a.classList.toggle('on', a.dataset.game===g));
+    setTimeout(()=>{ if(g==='fly' && window.__flyRedraw) window.__flyRedraw(); if(g==='flap' && window.__flapRedraw) window.__flapRedraw(); },0);
+  }
   window.scrollTo(0,0);
 }
 window.addEventListener("hashchange",route);
@@ -1127,6 +1196,276 @@ drawSpiral(); drawSpecimens();
     if (S.state === 'fly' && !raf) raf = requestAnimationFrame(loop);
   };
   window.addEventListener('resize', () => window.__flyRedraw());
+})();
+
+/* ================= GROUND STATE: Lights Out with qubits and X gates ================= */
+(() => {
+  const svg = document.getElementById('qgrid'), status = document.getElementById('qstatus');
+  if (!svg) return;
+  let N = 4, S = [], moves = 0, shortest = 0, hint = -1, solved = false;
+  const NB = [[0,0],[1,0],[-1,0],[0,1],[0,-1]];
+  function press(state, i) {
+    const r = Math.floor(i / N), c = i % N;
+    for (const [dr, dc] of NB) { const rr = r + dr, cc = c + dc; if (rr >= 0 && rr < N && cc >= 0 && cc < N) state[rr * N + cc] ^= 1; }
+  }
+  // Solve A x = s over GF(2) and return the solution with the fewest presses.
+  function solve(s) {
+    const M = N * N, A = [];
+    for (let i = 0; i < M; i++) {
+      const row = new Array(M + 1).fill(0);
+      for (let j = 0; j < M; j++) { const t = new Array(M).fill(0); press(t, j); row[j] = t[i]; }
+      row[M] = s[i]; A.push(row);
+    }
+    const where = new Array(M).fill(-1); let r = 0;
+    for (let c = 0; c < M && r < M; c++) {
+      let p = -1; for (let i = r; i < M; i++) if (A[i][c]) { p = i; break; }
+      if (p < 0) continue;
+      [A[r], A[p]] = [A[p], A[r]];
+      for (let i = 0; i < M; i++) if (i !== r && A[i][c]) for (let k = c; k <= M; k++) A[i][k] ^= A[r][k];
+      where[c] = r; r++;
+    }
+    for (let i = r; i < M; i++) if (A[i][M]) return null;
+    const free = []; for (let c = 0; c < M; c++) if (where[c] < 0) free.push(c);
+    let best = null, bw = 1e9;
+    for (let mask = 0; mask < (1 << free.length); mask++) {
+      const x = new Array(M).fill(0); free.forEach((c, k) => x[c] = (mask >> k) & 1);
+      for (let c = 0; c < M; c++) if (where[c] >= 0) { let v = A[where[c]][M]; for (const f of free) if (A[where[c]][f] && x[f]) v ^= 1; x[c] = v; }
+      const w = x.reduce((a, b) => a + b, 0); if (w < bw) { bw = w; best = x; }
+    }
+    return best;
+  }
+  function fresh() {
+    S = new Array(N * N).fill(0); moves = 0; hint = -1; solved = false;
+    const k = Math.max(3, Math.round(N * N * 0.45));
+    while (S.every(v => !v)) { for (let t = 0; t < k; t++) press(S, Math.floor(Math.random() * N * N)); }
+    shortest = solve(S).reduce((a, b) => a + b, 0);
+    build(); paint();
+  }
+  const U = 22, PAD = 12;
+  function build() {
+    const W = N * U + PAD * 2;
+    svg.setAttribute('viewBox', `0 0 ${W} ${W}`);
+    let h = '';
+    // the lattice: which qubits are coupled
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+      const x = PAD + c * U + U / 2, y = PAD + r * U + U / 2;
+      if (c < N - 1) h += `<line class="qwire" x1="${x}" y1="${y}" x2="${x + U}" y2="${y}"/>`;
+      if (r < N - 1) h += `<line class="qwire" x1="${x}" y1="${y}" x2="${x}" y2="${y + U}"/>`;
+    }
+    for (let i = 0; i < N * N; i++) {
+      const r = Math.floor(i / N), c = i % N, x = PAD + c * U + U / 2, y = PAD + r * U + U / 2;
+      h += `<g class="q" data-i="${i}" transform="translate(${x} ${y})">
+              <circle class="qring" r="7.2"/><circle class="qhint" r="9.6"/>
+              <g class="qarrow"><line x1="0" y1="4.2" x2="0" y2="-4.2"/><path d="M-2.2,-1.8 L0,-4.6 L2.2,-1.8"/></g></g>`;
+    }
+    svg.innerHTML = h;
+    svg.querySelectorAll('.q').forEach(g => g.addEventListener('click', () => click(+g.dataset.i)));
+    document.querySelectorAll('.qsize').forEach(b => b.classList.toggle('on', +b.dataset.n === N));
+  }
+  function paint() {
+    svg.querySelectorAll('.q').forEach(g => {
+      const i = +g.dataset.i;
+      g.classList.toggle('one', !!S[i]); g.classList.toggle('hinted', i === hint);
+    });
+    const ones = S.reduce((a, b) => a + b, 0);
+    status.innerHTML = solved
+      ? `<b style="font-weight:500;color:var(--red)">Ground state.</b> ${moves} move${moves === 1 ? '' : 's'}; the shortest possible was ${shortest}.`
+      : `${ones} qubit${ones === 1 ? '' : 's'} in |1⟩ · ${moves} move${moves === 1 ? '' : 's'} · can be done in ${shortest}`;
+  }
+  function click(i) {
+    if (solved) return;
+    press(S, i); moves++; hint = -1;
+    if (S.every(v => !v)) solved = true;
+    paint();
+  }
+  document.getElementById('qhint').onclick = () => {
+    if (solved) return;
+    const x = solve(S); const cand = x.map((v, i) => v ? i : -1).filter(i => i >= 0);
+    hint = cand[Math.floor(Math.random() * cand.length)]; paint();
+  };
+  document.getElementById('qnew').onclick = fresh;
+  document.querySelectorAll('.qsize').forEach(b => b.onclick = () => { N = +b.dataset.n; fresh(); });
+  fresh();
+})();
+
+/* ================= SUPERPOSITION: a flappy bird that can be in two places at once ================= */
+(() => {
+  const c = document.getElementById('flap'); if (!c) return;
+  const ctx = c.getContext('2d'), over = document.getElementById('flapOver'), bestEl = document.getElementById('flapBest');
+  const W = 640, H = 400, X = 150, INK = '#1d1c19', RED = '#8a2a1c', SERIF = '"Newsreader", Georgia, serif';
+  const G = 0.3, FLAP = -5.4, SPREAD = 36, COHERE = 220, HCOOL = 30;
+  let S, raf = null, best = 0;
+  try { best = +localStorage.getItem('flap.best') || 0; } catch (e) {}
+
+  function reset() {
+    S = { state: 'ready', y: H / 2, vy: 0, t: 0, scroll: 0, walls: [], next: 260, score: 0,
+          br: [{ off: 0, to: 0, p: 1 }], coh: 0, hcool: 0, msgs: [], flash: 0 };
+  }
+  function fit() {
+    const r = c.getBoundingClientRect(); if (!r.width) return false;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr);
+    ctx.setTransform(c.width / W, 0, 0, c.height / H, 0, 0); return true;
+  }
+  const msg = t => S.msgs.push({ t, a: 1 });
+  function addWall() {
+    const n = S.score + S.walls.length, gap = Math.max(96, 132 - n * 1.2);
+    const r = Math.random();
+    let type = 'plain';
+    if (n > 3 && r < 0.22) type = 'measure';
+    else if (n > 5 && r < 0.42) type = 'double';
+    const w = { x: W + 30, w: 46, type, passed: false, measured: false };
+    if (type === 'double') {
+      // the two gaps sit exactly one branch-spacing apart, so a superposed bird fits through both at once
+      const g = 50, m = 110 + Math.random() * (H - 220);
+      w.gaps = [[m - SPREAD - g / 2, m - SPREAD + g / 2], [m + SPREAD - g / 2, m + SPREAD + g / 2]];
+    } else {
+      const m = 80 + Math.random() * (H - 160);
+      w.gaps = [[m - gap / 2, m + gap / 2]];
+    }
+    S.walls.push(w);
+  }
+  function flap() { if (S.state === 'play') S.vy = FLAP; }
+  function hadamard() {
+    if (S.state !== 'play' || S.hcool > 0) return;
+    S.hcool = HCOOL;
+    if (S.br.length === 1) {
+      const o = S.br[0].off;
+      S.br = [{ off: o, to: o - SPREAD, p: 0.5 }, { off: o, to: o + SPREAD, p: 0.5 }];
+      S.coh = COHERE; msg('H: superposition');
+    } else {   // H twice is the identity: the branches interfere back into one bird
+      const o = (S.br[0].to + S.br[1].to) / 2, cur = (S.br[0].off + S.br[1].off) / 2;
+      S.br = [{ off: cur, to: o, p: 1 }];
+      msg('H again: back to one');
+    }
+  }
+  function collapse(why) {
+    if (S.br.length < 2) return;
+    const r = Math.random(); let acc = 0, pick = S.br[S.br.length - 1];
+    for (const b of S.br) { acc += b.p; if (r < acc) { pick = b; break; } }
+    S.br = [{ off: pick.off, to: pick.off, p: 1 }];
+    S.flash = 1; msg(why);
+  }
+  function hits(w, y) {
+    if (X + 9 < w.x || X - 9 > w.x + w.w) return false;
+    return !w.gaps.some(([a, b]) => y - 6 > a && y + 6 < b);
+  }
+  function step() {
+    S.t++;
+    S.vy = Math.min(8, S.vy + G); S.y += S.vy;
+    for (const w of S.walls) w.x -= 2.4;
+    if (S.walls.length === 0 || S.walls[S.walls.length - 1].x < W - 200) addWall();
+    S.walls = S.walls.filter(w => w.x + w.w > -10);
+    if (S.hcool > 0) S.hcool--;
+    for (const b of S.br) b.off += (b.to - b.off) * 0.18;
+    // decoherence
+    if (S.br.length > 1 && --S.coh <= 0) collapse('decohered');
+    // walls: measure, pass, collide
+    for (const w of S.walls) {
+      if (w.type === 'measure' && !w.measured && X > w.x + w.w / 2) { w.measured = true; if (S.br.length > 1) collapse('measured'); }
+      if (!w.passed && X > w.x + w.w) { w.passed = true; S.score++; }
+    }
+    const alive = S.br.filter(b => { const y = S.y + b.off; return y > 6 && y < H - 6 && !S.walls.some(w => hits(w, y)); });
+    if (alive.length < S.br.length) {
+      if (alive.length) {
+        const tot = alive.reduce((a, b) => a + b.p, 0); alive.forEach(b => b.p /= tot);
+        if (alive.length === 1) { const b = alive[0]; S.y += b.off; b.off = b.to = 0; }
+        msg('one branch lost; the other takes it all');
+      }
+      S.br = alive;
+    }
+    if (!S.br.length) end();
+    S.msgs.forEach(m => m.a -= 0.012); S.msgs = S.msgs.filter(m => m.a > 0).slice(-2);
+    if (S.flash > 0) S.flash -= 0.05;
+  }
+  function drawWall(w) {
+    const segs = []; let top = 0;
+    for (const [a, b] of w.gaps) { segs.push([top, a]); top = b; } segs.push([top, H]);
+    for (const [a, b] of segs) {
+      if (b - a < 1) continue;
+      ctx.fillStyle = '#efe7d3'; ctx.fillRect(w.x, a, w.w, b - a);
+      ctx.save(); ctx.beginPath(); ctx.rect(w.x, a, w.w, b - a); ctx.clip();
+      ctx.strokeStyle = 'rgba(29,28,25,.35)'; ctx.lineWidth = .7;
+      for (let k = -H; k < H; k += 6) { ctx.beginPath(); ctx.moveTo(w.x + k, a); ctx.lineTo(w.x + k + (b - a), b); ctx.stroke(); }
+      ctx.restore();
+      ctx.strokeStyle = INK; ctx.lineWidth = 1.2;
+      if (w.type === 'measure') ctx.setLineDash([5, 4]);
+      ctx.strokeRect(w.x + .5, a, w.w - 1, b - a); ctx.setLineDash([]);
+    }
+    if (w.type === 'measure') {
+      const [a, b] = w.gaps[0];
+      ctx.strokeStyle = 'rgba(138,42,28,.7)'; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(w.x + w.w / 2, a); ctx.lineTo(w.x + w.w / 2, b); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = RED; ctx.font = `italic 13px ${SERIF}`; ctx.textAlign = 'center'; ctx.fillText('measure', w.x + w.w / 2, a - 8); ctx.textAlign = 'left';
+    }
+  }
+  function drawBird(y, p, tilt) {
+    ctx.save(); ctx.translate(X, y); ctx.rotate(tilt); ctx.globalAlpha = 0.25 + 0.75 * p;
+    ctx.fillStyle = '#23283a';
+    ctx.beginPath(); ctx.ellipse(0, 0, 11, 5, 0, 0, 7); ctx.fill();                       // body
+    ctx.beginPath(); ctx.arc(9, -2, 4, 0, 7); ctx.fill();                                // head
+    ctx.beginPath(); ctx.moveTo(-9, -1); ctx.lineTo(-24, -6); ctx.lineTo(-15, 1); ctx.lineTo(-24, 7); ctx.lineTo(-9, 3); ctx.fill();  // forked tail
+    const f = Math.sin(S.t * 0.4) * 7;
+    ctx.beginPath(); ctx.moveTo(-3, -2); ctx.quadraticCurveTo(-6, -10 - f, -14, -14 - f); ctx.lineTo(4, -3); ctx.fill();          // wing
+    ctx.fillStyle = RED; ctx.beginPath(); ctx.arc(12, 0, 1.6, 0, 7); ctx.fill();         // red throat
+    ctx.restore();
+    if (S.br.length > 1) { ctx.fillStyle = `rgba(29,28,25,${0.4 + 0.5 * p})`; ctx.font = `12px ${SERIF}`; ctx.fillText(`${Math.round(p * 100)}%`, X + 16, y - 10); }
+  }
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#f6f1e3'; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(29,28,25,.07)'; ctx.lineWidth = 1;
+    for (let y = 40; y < H; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+    S.walls.forEach(drawWall);
+    const tilt = Math.max(-0.5, Math.min(0.7, S.vy * 0.07));
+    if (S.br.length > 1) {   // the two branches, joined by a faint line
+      ctx.strokeStyle = 'rgba(138,42,28,.35)'; ctx.setLineDash([2, 4]); ctx.beginPath();
+      ctx.moveTo(X, S.y + S.br[0].off); ctx.lineTo(X, S.y + S.br[1].off); ctx.stroke(); ctx.setLineDash([]);
+    }
+    for (const b of S.br) drawBird(S.y + b.off, b.p, tilt);
+    if (S.flash > 0) { ctx.fillStyle = `rgba(138,42,28,${0.12 * S.flash})`; ctx.fillRect(0, 0, W, H); }
+    // HUD
+    ctx.fillStyle = 'rgba(251,250,246,.88)'; ctx.fillRect(0, 0, W, 28);
+    ctx.fillStyle = '#55524a'; ctx.font = `15px ${SERIF}`;
+    ctx.fillText(`walls ${S.score}`, 12, 19);
+    ctx.font = `italic 15px ${SERIF}`;
+    const st = S.br.length > 1 ? 'superposition' : 'one bird';
+    ctx.fillText(st, 110, 19);
+    if (S.br.length > 1) {
+      ctx.strokeStyle = 'rgba(29,28,25,.25)'; ctx.beginPath(); ctx.moveTo(220, 14.5); ctx.lineTo(320, 14.5); ctx.stroke();
+      ctx.strokeStyle = RED; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(220, 14.5); ctx.lineTo(220 + 100 * S.coh / COHERE, 14.5); ctx.stroke(); ctx.lineWidth = 1;
+      ctx.fillStyle = '#55524a'; ctx.font = `13px ${SERIF}`; ctx.fillText('coherence', 328, 19);
+    }
+    ctx.font = `13px ${SERIF}`; ctx.textAlign = 'right'; ctx.fillText(`best ${best}`, W - 12, 19); ctx.textAlign = 'left';
+    let y = 52;
+    for (const m of S.msgs) { ctx.fillStyle = `rgba(138,42,28,${m.a})`; ctx.font = `italic 15px ${SERIF}`; ctx.textAlign = 'center'; ctx.fillText(m.t, W / 2, y); ctx.textAlign = 'left'; y += 20; }
+  }
+  function loop() {
+    raf = null; if (!c.offsetParent) return;
+    if (S.state === 'play') { step(); draw(); raf = requestAnimationFrame(loop); }
+  }
+  function show(html) {
+    over.innerHTML = html; over.classList.remove('hide');
+    const b = over.querySelector('button'); if (b) b.onclick = start;
+    bestEl.textContent = best ? `Best so far: ${best} walls.` : '';
+  }
+  function start() { reset(); S.state = 'play'; S.vy = FLAP; over.classList.add('hide'); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); }
+  function end() {
+    S.state = 'over'; draw();
+    const nb = S.score > best; if (nb) { best = S.score; try { localStorage.setItem('flap.best', best); } catch (e) {} }
+    show(`<h3>Collapsed.</h3><p>${S.score} wall${S.score === 1 ? '' : 's'}${nb ? ', a new best' : ''}. Superposition is a shield, but measure walls and time both take it away.</p><button>Fly again</button>`);
+  }
+  c.addEventListener('pointerdown', e => { e.preventDefault(); if (S.state === 'play') flap(); });
+  document.getElementById('flapH').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); hadamard(); });
+  window.addEventListener('keydown', e => {
+    if (!c.offsetParent) return;
+    if (e.code === 'Space' || e.key === 'ArrowUp') { e.preventDefault(); if (S.state === 'play') flap(); else if (!over.classList.contains('hide')) start(); }
+    if (e.key === 'h' || e.key === 'H') hadamard();
+  });
+  reset();
+  show(`<h3>Superposition</h3><p>Space or tap to flap. <b>H</b> splits the bird into two branches; <b>H</b> again brings them back together.
+        Dashed <i>measure</i> walls collapse you to one branch at random.</p><button>Start</button>`);
+  window.__flapRedraw = () => { if (!fit()) return; draw(); if (S.state === 'play' && !raf) raf = requestAnimationFrame(loop); };
+  window.addEventListener('resize', () => window.__flapRedraw());
 })();
 
 loadContent().then(() => { renderHome(); renderListening(); renderNow(); route(); });
