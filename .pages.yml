@@ -113,12 +113,44 @@ content:
         type: date
         options:
           format: yyyy-MM-dd
-      - name: items
-        label: What I'm up to
-        type: string
-        list: true
-      - name: fact
-        label: Recently learned
+      - name: intro
+        label: Intro (optional)
+        description: "A few lines at the top of the page."
         type: rich-text
         options:
           format: html
+      - name: items
+        label: What I'm up to
+        description: "One line each."
+        type: string
+        list: true
+      - name: sections
+        label: Extra sections
+        description: "Add your own, e.g. Reading, Playing, Learning, Listening."
+        type: object
+        list: true
+        fields:
+          - name: heading
+            label: Heading
+            type: string
+          - name: body
+            label: Text
+            type: rich-text
+            options:
+              format: html
+      - name: facts
+        label: Recently learned
+        description: "Newest date shows first."
+        type: object
+        list: true
+        fields:
+          - name: date
+            label: Date
+            type: date
+            options:
+              format: yyyy-MM-dd
+          - name: text
+            label: What I learned
+            type: rich-text
+            options:
+              format: html
