@@ -4,6 +4,62 @@
 media: images
 
 content:
+  - name: home
+    label: Home page
+    type: file
+    path: content/home.json
+    fields:
+      - name: epigraph
+        label: Quote at the top
+        type: text
+      - name: epigraph_by
+        label: Under the quote
+        type: string
+      - name: intro
+        label: Intro paragraphs
+        type: rich-text
+        options:
+          format: html
+      - name: research
+        label: Research
+        type: object
+        list: true
+        fields:
+          - name: title
+            label: Title
+            type: string
+            required: true
+          - name: where
+            label: Where / when
+            type: string
+          - name: text
+            label: Description
+            type: text
+      - name: honours
+        label: Honours & schools
+        type: object
+        list: true
+        fields:
+          - name: year
+            label: Year
+            type: string
+          - name: text
+            label: Item
+            type: string
+            required: true
+      - name: elsewhere
+        label: Elsewhere (outreach etc.)
+        type: rich-text
+        options:
+          format: html
+      - name: footnote_word
+        label: Footnote goes after this word
+        description: "The ¹ mark is added after the first time this word appears in the intro."
+        type: string
+      - name: footnote
+        label: Footnote text
+        type: string
+
   - name: posts
     label: Writing
     type: file
