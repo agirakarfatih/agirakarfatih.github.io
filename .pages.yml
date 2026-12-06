@@ -141,6 +141,22 @@ content:
         description: "Tip: shrink big phone photos to about 2000 px wide before uploading, so the page stays fast."
         type: image
         required: true
+      - name: focus
+        label: Which part to keep
+        description: "Every photo is shown in the same 3:2 frame. Pick the part that must stay in view; the rest is trimmed."
+        type: select
+        default: center
+        options:
+          values:
+            - { value: center, label: "Middle" }
+            - { value: top, label: "Top" }
+            - { value: bottom, label: "Bottom" }
+            - { value: left, label: "Left" }
+            - { value: right, label: "Right" }
+            - { value: top left, label: "Top left" }
+            - { value: top right, label: "Top right" }
+            - { value: bottom left, label: "Bottom left" }
+            - { value: bottom right, label: "Bottom right" }
       - name: place
         label: Place
         description: "Write it exactly as on the map (Map entry), e.g. Bitlis. Then the photo shows up on that pin."
