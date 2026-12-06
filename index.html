@@ -28,6 +28,8 @@
   .mast .links{color:var(--soft);font-size:16px}
   .mast .links a{color:var(--soft)}
   .sep{color:var(--faint);margin:0 .3em}
+  html{-webkit-tap-highlight-color:transparent}
+  #flap,.flight,#map svg{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   .spiral{display:block;width:min(100%,500px);margin:24px 0 8px;overflow:visible}
   .spiral a{text-decoration:none}
   .spiral .plate{fill:#f3ecda}
@@ -486,17 +488,38 @@ function buildMap(el){
     MAPVB = {x: cx-(cx-MAPVB.x)*kk, y: cy-(cy-MAPVB.y)*kk, w, h: MAPVB.h*kk}; apply();
   };
   el.querySelectorAll('.mapbtns button').forEach(b => b.onclick = () => zoom(+b.dataset.z));
-  let drag = null;
-  svg.addEventListener('pointerdown', e => { drag = {x:e.clientX, y:e.clientY, vb:{...MAPVB}}; svg.setPointerCapture(e.pointerId); svg.classList.add('drag'); });
+  // drag to pan; two fingers to pinch; wheel or trackpad to zoom
+  const toVB = (cx, cy) => { const r = svg.getBoundingClientRect(), s = Math.max(MAPVB.w/r.width, MAPVB.h/r.height);
+    return [MAPVB.x + MAPVB.w/2 + (cx - r.left - r.width/2)*s, MAPVB.y + MAPVB.h/2 + (cy - r.top - r.height/2)*s]; };
+  const pts = new Map(); let g0 = null;
+  const start = () => {
+    const P = [...pts.values()], r = svg.getBoundingClientRect(), s = Math.max(MAPVB.w/r.width, MAPVB.h/r.height);
+    const mx = P.reduce((t,p)=>t+p.x,0)/P.length, my = P.reduce((t,p)=>t+p.y,0)/P.length;
+    g0 = {mx, my, d: P.length > 1 ? Math.hypot(P[0].x-P[1].x, P[0].y-P[1].y) : 0, vb:{...MAPVB}, s, r};
+  };
+  svg.addEventListener('pointerdown', e => { pts.set(e.pointerId, {x:e.clientX, y:e.clientY}); try { svg.setPointerCapture(e.pointerId); } catch(_) {} svg.classList.add('drag'); start(); });
   svg.addEventListener('pointermove', e => {
-    if(!drag) return; const r = svg.getBoundingClientRect(), s = Math.max(MAPVB.w/r.width, MAPVB.h/r.height);
-    MAPVB.x = drag.vb.x - (e.clientX-drag.x)*s; MAPVB.y = drag.vb.y - (e.clientY-drag.y)*s; apply();
+    if(!pts.has(e.pointerId) || !g0) return; pts.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    const P = [...pts.values()], mx = P.reduce((t,p)=>t+p.x,0)/P.length, my = P.reduce((t,p)=>t+p.y,0)/P.length;
+    let k = 1;
+    if (P.length > 1 && g0.d > 0) k = g0.d / Math.max(1, Math.hypot(P[0].x-P[1].x, P[0].y-P[1].y));
+    const w = Math.max(6, Math.min(360, g0.vb.w*k)); k = w/g0.vb.w;
+    // the map point that was under the fingers' midpoint stays under it
+    const wx = g0.vb.x + g0.vb.w/2 + (g0.mx - g0.r.left - g0.r.width/2)*g0.s;
+    const wy = g0.vb.y + g0.vb.h/2 + (g0.my - g0.r.top - g0.r.height/2)*g0.s;
+    const s = g0.s*k, h = g0.vb.h*k;
+    MAPVB = {x: wx - (mx - g0.r.left - g0.r.width/2)*s - w/2, y: wy - (my - g0.r.top - g0.r.height/2)*s - h/2, w, h};
+    apply();
   });
-  const end = () => { drag = null; svg.classList.remove('drag'); };
+  const end = e => { pts.delete(e.pointerId); if (pts.size) start(); else { g0 = null; svg.classList.remove('drag'); } };
   svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
-  svg.addEventListener('dblclick', e => { const r = svg.getBoundingClientRect(), s = Math.max(MAPVB.w/r.width, MAPVB.h/r.height);
-    zoom(0.6, MAPVB.x + MAPVB.w/2 + (e.clientX - r.left - r.width/2)*s, MAPVB.y + MAPVB.h/2 + (e.clientY - r.top - r.height/2)*s); });
-  svg.addEventListener('wheel', e => { if(!e.ctrlKey && !e.metaKey) return; e.preventDefault(); zoom(e.deltaY < 0 ? 0.85 : 1.18); }, {passive:false});
+  svg.addEventListener('dblclick', e => { const [x,y] = toVB(e.clientX, e.clientY); zoom(0.6, x, y); });
+  svg.addEventListener('wheel', e => {
+    e.preventDefault();
+    const dy = e.deltaMode === 1 ? e.deltaY*30 : e.deltaY;
+    const [x,y] = toVB(e.clientX, e.clientY);
+    zoom(Math.exp(Math.max(-1, Math.min(1, dy*0.0025))), x, y);
+  }, {passive:false});
   apply();
 }
 function drawPins(){
