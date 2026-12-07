@@ -412,8 +412,8 @@ function drawSpecimens(){
 const U = 10; // one unit of the 13 × 8 golden rectangle
 const SQUARES = [ // [page, x, y, side, arc]
   ["here",      0, 0, 8, "M0,80 A80,80 0 0 1 80,0"],
-  ["writing",   8, 0, 5, "M80,0 A50,50 0 0 1 130,50"],
-  ["elsewhere",10, 5, 3, "M130,50 A30,30 0 0 1 100,80"],
+  ["elsewhere", 8, 0, 5, "M80,0 A50,50 0 0 1 130,50"],
+  ["writing",  10, 5, 3, "M130,50 A30,30 0 0 1 100,80"],
   ["listening", 8, 6, 2, "M100,80 A20,20 0 0 1 80,60"],
   ["now",       8, 5, 1, "M80,60 A10,10 0 0 1 90,50"],
   ["play",      9, 5, 1, "M90,50 A10,10 0 0 1 100,60"],
@@ -453,11 +453,11 @@ function spiralMotion(){
 function drawSpiral(){
   // an engraved plate: black ink on cream, the spiral shaded with fine parallel arcs
   const svg = document.getElementById('spiral');
-  const GEO = { here:[80,80,180,270], writing:[80,50,270,360], elsewhere:[100,50,0,90], listening:[100,60,90,180], now:[90,60,180,270], play:[90,60,270,360] };
+  const GEO = { here:[80,80,180,270], elsewhere:[80,50,270,360], writing:[100,50,0,90], listening:[100,60,90,180], now:[90,60,180,270], play:[90,60,270,360] };
   const LBL = {
     here:      { x: 40,   y: 43,   fs: 9,   a: 'middle' },
-    writing:   { x: 105,  y: 27.5, fs: 6.4, a: 'middle' },
-    elsewhere: { x: 115,  y: 67,   fs: 4.6, a: 'middle' },
+    elsewhere: { x: 105,  y: 27.5, fs: 6.4, a: 'middle' },
+    writing:   { x: 115,  y: 67,   fs: 5.2, a: 'middle' },
     listening: { x: 90,   y: 71.3, fs: 3.7, a: 'middle' },
     now:       { x: 78.6, y: 56.3, fs: 3.6, a: 'end',    t: 'now →' },
     play:      { x: 95,   y: 47.6, fs: 3.6, a: 'middle', t: 'play ↓' },
