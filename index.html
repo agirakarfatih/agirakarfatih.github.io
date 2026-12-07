@@ -58,8 +58,8 @@
   .spiral .shade path{vector-effect:non-scaling-stroke;stroke-width:calc(var(--f,1)*var(--w)*1px)}
   .spiral .deeper-hit{fill:transparent;cursor:zoom-in}
   .spiral .nest, .spiral .nest *{pointer-events:none !important}
-  .spiral.ink .arc{stroke-dasharray:100;stroke-dashoffset:100;animation:sp-draw 3.2s cubic-bezier(.45,.05,.3,1) .3s forwards}
-  .spiral.ink a rect{stroke-dasharray:100;stroke-dashoffset:100;animation:sp-draw 1.4s ease forwards}
+  .spiral.ink .lvl[data-k="0"] > .arc{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:sp-draw 3.2s cubic-bezier(.45,.05,.3,1) .3s forwards}
+  .spiral.ink a rect{opacity:0;animation:sp-fade 1s ease forwards}
   .spiral.ink .shade,.spiral.ink a text{opacity:0;animation:sp-fade 1.4s ease 2.4s forwards}
   .spiral.ink .nest{opacity:0;animation:sp-fade 1.2s ease 3s forwards}
   @keyframes sp-draw{to{stroke-dashoffset:0}} @keyframes sp-fade{to{opacity:1}}
@@ -461,10 +461,11 @@ function goldenPlate(svg, depth = 5){
       shade += `<path d="${arc({...q, s:r}, seg)}" style="--w:${(.85*(1 - j/(n+1))).toFixed(3)}"/>`; }
     spiral += arc(q, seg).replace(spiral ? /^M/ : /^$/, spiral ? 'L' : '');
     const p = NAMES[i], L = LBL[i], tx = (q.x + q.s/2).toFixed(2), ty = (q.y + q.s*L.fy).toFixed(2);
-    boxes += `<a href="#/${p==='here'?'':p}" data-nav="${p}"><title>${p}</title><rect class="sq" x="${q.x}" y="${q.y}" width="${q.s}" height="${q.s}" pathLength="100"/>
+    boxes += `<a href="#/${p==='here'?'':p}" data-nav="${p}"><title>${p}</title><rect class="sq" x="${q.x}" y="${q.y}" width="${q.s}" height="${q.s}"/>
       <text x="${tx}" y="${ty}" text-anchor="middle" font-size="${L.fs}" data-x="${tx}" data-y="${ty}">${p}</text></a>`;
   });
-  const level = (k, links) => `<g class="shade">${shade}</g>${links ? boxes : boxes.replace(/<a [^>]*>/g, '<g>').replace(/<\/a>/g, '</g>').replace(/<title>.*?<\/title>/g, '')}<path class="arc" d="${spiral}" pathLength="100"/>`;
+  // words go last, so the spiral line never runs over them
+  const level = (k, links) => `<g class="shade">${shade}</g><path class="arc" d="${spiral}"/>${links ? boxes : boxes.replace(/<a [^>]*>/g, '<g>').replace(/<\/a>/g, '</g>').replace(/<title>.*?<\/title>/g, '')}`;
   let inner = '';
   for (let k = depth; k >= 1; k--) inner = `<g class="nest lvl" data-k="${k}" transform="${gsMatrix(6)}">${level(k, false)}${inner}</g>`;
   svg.setAttribute('viewBox', `0 0 ${GW} ${GH}`);
@@ -514,6 +515,9 @@ function spiralMotion(){
 function drawSpiral(){
   const svg = document.getElementById('spiral');
   goldenPlate(svg); goldenView(svg, 0);
+  // the line is drawn in screen pixels (it doesn't scale with zooming), so measure it in pixels for the drawing-in animation
+  const arc = svg.querySelector('.lvl[data-k="0"] > .arc'), w = svg.getBoundingClientRect().width || 500;
+  svg.style.setProperty('--len', (arc.getTotalLength() * w / GW + 4).toFixed(1) + 'px');
   document.getElementById('textnav').innerHTML = SQUARES.map(([p])=>`<a href="#/${p==='here'?'':p}" data-nav="${p}">${p}</a>`).join('<span class="sep">·</span>');
 }
 
