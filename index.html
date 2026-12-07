@@ -39,7 +39,7 @@
   .sep{color:var(--faint);margin:0 .3em}
   html{-webkit-tap-highlight-color:transparent}
   #flap,.flight,#map svg{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-  .spiral{display:block;width:min(100%,500px);margin:24px 0 8px;overflow:hidden}
+  .spiral{display:block;width:min(100%,500px);margin:28px 0 12px;overflow:hidden;background:#f3ecda;outline:1px solid #1a1814;outline-offset:4px}
   .spiral a{text-decoration:none}
   .spiral .plate{fill:#f3ecda}
   .spiral .frame{fill:none;stroke:#1a1814;stroke-width:.25}
@@ -53,9 +53,12 @@
   .spiral a.on text,.spiral a:hover text{fill:var(--red)}
   .spiral text.out{pointer-events:auto;cursor:pointer}
   .spiral text.fib{font-style:normal}
-  .spiral .arc{fill:none;stroke:#1a1814;stroke-width:.8;pointer-events:none}
+  .spiral .arc{fill:none;stroke:#1a1814;pointer-events:none;vector-effect:non-scaling-stroke;stroke-width:calc(var(--f,1)*3px)}
+  .spiral rect.sq{fill:transparent;stroke:#1a1814;vector-effect:non-scaling-stroke;stroke-width:calc(var(--f,1)*1.3px)}
+  .spiral .shade path{vector-effect:non-scaling-stroke;stroke-width:calc(var(--f,1)*var(--w)*1px)}
+  .spiral .deeper-hit{fill:transparent;cursor:zoom-in}
   .spiral .nest, .spiral .nest *{pointer-events:none !important}
-  .spiral.ink .arc{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:sp-draw 3.2s cubic-bezier(.45,.05,.3,1) .3s forwards}
+  .spiral.ink .arc{stroke-dasharray:100;stroke-dashoffset:100;animation:sp-draw 3.2s cubic-bezier(.45,.05,.3,1) .3s forwards}
   .spiral.ink a rect{stroke-dasharray:100;stroke-dashoffset:100;animation:sp-draw 1.4s ease forwards}
   .spiral.ink .shade,.spiral.ink a text{opacity:0;animation:sp-fade 1.4s ease 2.4s forwards}
   .spiral.ink .nest{opacity:0;animation:sp-fade 1.2s ease 3s forwards}
@@ -197,7 +200,7 @@
 
   <svg class="spiral" id="spiral" viewBox="-1 -1 132 82" role="navigation" aria-label="site sections"></svg>
   <p class="textnav" id="textnav"></p>
-  <p class="spiral-note">The menu is a Fibonacci spiral: 1, 1, 2, 3, 5, 8. The further in you go, the smaller things get. <a id="deeper">Go further in.</a></p>
+  <p class="spiral-note">The menu is a golden spiral, what the Fibonacci numbers 1, 1, 2, 3, 5, 8… grow into. It never ends; the further in you go, the smaller things get. <a id="deeper">Go further in.</a></p>
 
   <!-- ================= HERE (home) ================= -->
   <section class="page" data-page="here">
@@ -418,19 +421,76 @@ const SQUARES = [ // [page, x, y, side, arc]
   ["now",       8, 5, 1, "M80,60 A10,10 0 0 1 90,50"],
   ["play",      9, 5, 1, "M90,50 A10,10 0 0 1 100,60"],
 ];
-// the copy sits in the play square (x 90..100, y 50..60); zooming by 1/k about the fixed point lands exactly on the copy
-const NEST = (() => { const k = 10/138, cx = 90 + 4*k, cy = 50 + (10 - 88*k)/2 + 4*k; return { k, cx, cy, fx: cx/(1-k), fy: cy/(1-k) }; })();
-const SPZ = { t: 0, mode: null, last: 0, from: 0 };
-function spiralView(t){
-  const s = Math.pow(NEST.k, t), svg = document.getElementById('spiral');
-  svg.setAttribute('viewBox', `${NEST.fx + s*(-4 - NEST.fx)} ${NEST.fy + s*(-4 - NEST.fy)} ${138*s} ${88*s}`);
+// ---- golden spiral menu: a true golden-rectangle tiling, so it really does go on forever ----
+const PHI = (1 + Math.sqrt(5)) / 2, GH = 80, GW = GH * PHI;
+const NAMES = ['here', 'elsewhere', 'writing', 'listening', 'now', 'play'];
+const LBL = [ {fy:.54, fs:9}, {fy:.56, fs:6.4}, {fy:.57, fs:5.2}, {fy:.58, fs:3.8}, {fy:.62, fs:4.2}, {fy:.64, fs:3.2} ];
+function goldenSquares(n){
+  let x = 0, y = 0, w = GW, h = GH; const out = [];
+  for (let i = 0; i < n; i++) { const d = i % 4;
+    if (d === 0)      { const s = h; out.push({x, y, s, cx:x+s, cy:y+s, a0:180}); x += s; w -= s; }
+    else if (d === 1) { const s = w; out.push({x, y, s, cx:x, cy:y+s, a0:270}); y += s; h -= s; }
+    else if (d === 2) { const s = h; out.push({x:x+w-s, y, s, cx:x+w-s, cy:y, a0:0}); w -= s; }
+    else              { const s = w; out.push({x, y:y+h-s, s, cx:x+s, cy:y+h-s, a0:90}); h -= s; }
+  }
+  return {sq: out, rest: {x, y, w, h}};
 }
+// S maps each square onto the next one: a quarter turn and a shrink by 1/φ about the spiral's eye
+const GS = (() => {
+  const {sq} = goldenSquares(3), P = sq.map(q => [q.cx + q.s*Math.cos(q.a0*Math.PI/180), q.cy + q.s*Math.sin(q.a0*Math.PI/180)]);
+  const div = (a,b) => { const d = b[0]*b[0] + b[1]*b[1]; return [(a[0]*b[0] + a[1]*b[1])/d, (a[1]*b[0] - a[0]*b[1])/d]; };
+  const mul = (a,b) => [a[0]*b[0] - a[1]*b[1], a[0]*b[1] + a[1]*b[0]];
+  const a = div([P[2][0]-P[1][0], P[2][1]-P[1][1]], [P[1][0]-P[0][0], P[1][1]-P[0][1]]);
+  const ap = mul(a, P[0]), b = [P[1][0]-ap[0], P[1][1]-ap[1]];
+  const pole = div(b, [1-a[0], -a[1]]);
+  return { r: Math.hypot(a[0], a[1]), ang: Math.atan2(a[1], a[0])*180/Math.PI, pole };
+})();
+// similarity "power" about the pole: scale r^t, rotate ang*t
+function gsMatrix(t){
+  const m = Math.pow(GS.r, t), th = GS.ang*t*Math.PI/180, c = m*Math.cos(th), s = m*Math.sin(th), [px, py] = GS.pole;
+  return `matrix(${c} ${s} ${-s} ${c} ${px - c*px + s*py} ${py - s*px - c*py})`;
+}
+function goldenPlate(svg, depth = 5){
+  const {sq, rest} = goldenSquares(6);
+  const arc = (q, n) => { let d = ''; for (let i = 0; i <= n; i++) { const t = (q.a0 + 90*i/n)*Math.PI/180;
+      d += (i ? 'L' : 'M') + (q.cx + q.s*Math.cos(t)).toFixed(3) + ',' + (q.cy + q.s*Math.sin(t)).toFixed(3); } return d; };
+  let shade = '', spiral = '', boxes = '', words = '';
+  sq.forEach((q, i) => {
+    const n = Math.min(9, Math.round(q.s/10*1.4) + 3), gap = Math.max(.4, q.s/30), seg = Math.max(10, Math.round(q.s*1.2));
+    for (let j = 1; j <= n; j++) { const r = q.s - j*gap; if (r <= .5) break;
+      shade += `<path d="${arc({...q, s:r}, seg)}" style="--w:${(.85*(1 - j/(n+1))).toFixed(3)}"/>`; }
+    spiral += arc(q, seg).replace(spiral ? /^M/ : /^$/, spiral ? 'L' : '');
+    const p = NAMES[i], L = LBL[i], tx = (q.x + q.s/2).toFixed(2), ty = (q.y + q.s*L.fy).toFixed(2);
+    boxes += `<a href="#/${p==='here'?'':p}" data-nav="${p}"><title>${p}</title><rect class="sq" x="${q.x}" y="${q.y}" width="${q.s}" height="${q.s}" pathLength="100"/>
+      <text x="${tx}" y="${ty}" text-anchor="middle" font-size="${L.fs}" data-x="${tx}" data-y="${ty}">${p}</text></a>`;
+  });
+  const level = (k, links) => `<g class="shade">${shade}</g>${links ? boxes : boxes.replace(/<a [^>]*>/g, '<g>').replace(/<\/a>/g, '</g>').replace(/<title>.*?<\/title>/g, '')}<path class="arc" d="${spiral}" pathLength="100"/>`;
+  let inner = '';
+  for (let k = depth; k >= 1; k--) inner = `<g class="nest lvl" data-k="${k}" transform="${gsMatrix(6)}">${level(k, false)}${inner}</g>`;
+  svg.setAttribute('viewBox', `0 0 ${GW} ${GH}`);
+  svg.innerHTML = `<g class="world"><g class="lvl" data-k="0">${level(0, true)}</g><rect class="deeper-hit" x="${rest.x}" y="${rest.y}" width="${rest.w}" height="${rest.h}"/>${inner}</g>`;
+  // each nested level is turned by 6 quarter turns; remember it so its words can be kept upright
+  svg.querySelectorAll('.lvl').forEach(g => g.querySelectorAll(':scope > g > text, :scope > a > text').forEach(t => t.dataset.k = g.dataset.k));
+}
+// camera: t squares further in (t = 6 is one whole menu deeper and looks exactly like t = 0)
+function goldenView(svg, t){
+  svg.querySelector('.world').setAttribute('transform', gsMatrix(-t));
+  const cam = -GS.ang*t;
+  // lines thicken a little as they come closer and thin out as they recede, instead of scaling with the zoom
+  svg.querySelectorAll('.lvl').forEach(g => g.style.setProperty('--f', Math.min(3, Math.pow(Math.pow(GS.r, 6*(+g.dataset.k) - t), .4)).toFixed(4)));
+  svg.querySelectorAll('text[data-k]').forEach(el => {
+    const r = -(GS.ang*6*(+el.dataset.k)) - cam;
+    el.setAttribute('transform', `rotate(${r.toFixed(2)} ${el.dataset.x} ${el.dataset.y})`);
+  });
+}
+const SPZ = { t: 0, mode: null, last: 0, from: 0 };
+function spiralView(t){ goldenView(document.getElementById('spiral'), t); }
 function spiralTick(now){
   const dt = Math.min(64, now - (SPZ.last || now)); SPZ.last = now;
-  if (SPZ.mode === 'hover') { SPZ.t += dt/3600; if (SPZ.t >= 1) SPZ.t -= 1; }
-  else if (SPZ.mode === 'finish') { const goal = SPZ.t > .5 ? 1 : 0; SPZ.t += Math.sign(goal - SPZ.t) * dt/700;
-    if ((goal === 1 && SPZ.t >= 1) || (goal === 0 && SPZ.t <= 0)) { SPZ.t = 0; SPZ.mode = null; } }
-  else if (SPZ.mode === 'once') { SPZ.from += dt/3400; const u = Math.min(1, SPZ.from); SPZ.t = u < .5 ? 2*u*u : 1 - Math.pow(-2*u + 2, 2)/2;
+  if (SPZ.mode === 'hover') { SPZ.t += dt/700; if (SPZ.t >= 6) SPZ.t -= 6; }
+  else if (SPZ.mode === 'finish') { const goal = SPZ.t > 3 ? 6 : 0; SPZ.t += Math.sign(goal - SPZ.t) * dt/350;
+    if ((goal === 6 && SPZ.t >= 6) || (goal === 0 && SPZ.t <= 0)) { SPZ.t = 0; SPZ.mode = null; } }
+  else if (SPZ.mode === 'once') { SPZ.from += dt/5200; const u = Math.min(1, SPZ.from); SPZ.t = 6*(u < .5 ? 4*u*u*u : 1 - Math.pow(-2*u + 2, 3)/2);
     if (u >= 1) { SPZ.t = 0; SPZ.mode = null; } }
   spiralView(SPZ.t);
   if (SPZ.mode) requestAnimationFrame(spiralTick); else SPZ.last = 0;
@@ -439,57 +499,21 @@ function spiralGo(mode){ const was = SPZ.mode; SPZ.mode = mode; if (mode === 'on
 function spiralMotion(){
   const svg = document.getElementById('spiral'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!still) { svg.classList.add('ink'); setTimeout(() => svg.classList.remove('ink'), 4600); }
-  const play = svg.querySelector(':scope > a[data-nav="play"]');
+  // the little swirl in the spiral's eye: click to fall one menu deeper, or rest the mouse on it to keep falling
+  const eye = svg.querySelector('.deeper-hit');
+  eye.addEventListener('click', () => { if (!still) spiralGo('once'); });
   if (!still && matchMedia('(hover: hover)').matches) {
-    // only after resting on the square for a moment, so a quick click on "play" isn't disturbed
     let dwell = null;
-    play.addEventListener('mouseenter', () => { dwell = setTimeout(() => spiralGo('hover'), 1300); });
-    play.addEventListener('mouseleave', () => { clearTimeout(dwell); if (SPZ.mode === 'hover') spiralGo('finish'); });
-    play.addEventListener('click', () => { clearTimeout(dwell); SPZ.mode = null; SPZ.t = 0; spiralView(0); });
+    eye.addEventListener('mouseenter', () => { dwell = setTimeout(() => spiralGo('hover'), 700); });
+    eye.addEventListener('mouseleave', () => { clearTimeout(dwell); if (SPZ.mode === 'hover') spiralGo('finish'); });
   }
+  svg.querySelectorAll('.world a').forEach(a => a.addEventListener('click', () => { SPZ.mode = null; SPZ.t = 0; spiralView(0); }));
   const d = document.getElementById('deeper');
   if (d) d.addEventListener('click', e => { e.preventDefault(); if (still) return; spiralGo('once'); });
 }
 function drawSpiral(){
-  // an engraved plate: black ink on cream, the spiral shaded with fine parallel arcs
   const svg = document.getElementById('spiral');
-  const GEO = { here:[80,80,180,270], elsewhere:[80,50,270,360], writing:[100,50,0,90], listening:[100,60,90,180], now:[90,60,180,270], play:[90,60,270,360] };
-  const LBL = {
-    here:      { x: 40,   y: 43,   fs: 9,   a: 'middle' },
-    elsewhere: { x: 105,  y: 27.5, fs: 6.4, a: 'middle' },
-    writing:   { x: 115,  y: 67,   fs: 5.2, a: 'middle' },
-    listening: { x: 90,   y: 71.3, fs: 3.7, a: 'middle' },
-    now:       { x: 78.6, y: 56.3, fs: 3.6, a: 'end',    t: 'now →' },
-    play:      { x: 95,   y: 47.6, fs: 3.6, a: 'middle', t: 'play ↓' },
-  };
-  const arc = (cx,cy,r,a0,a1,n) => { let d=''; for(let i=0;i<=n;i++){ const t=(a0+(a1-a0)*i/n)*Math.PI/180; d += (i?'L':'M')+(cx+r*Math.cos(t)).toFixed(2)+','+(cy+r*Math.sin(t)).toFixed(2); } return d; };
-  let shade = '', spiral = '';
-  for (const [p,, , s] of SQUARES) {
-    const [cx,cy,a0,a1] = GEO[p], R = s*U, n = Math.min(9, Math.round(s*1.4)+3), gap = Math.max(.4, R/30), seg = Math.max(10, s*12);
-    for (let i = 1; i <= n; i++) { const r = R - i*gap; if (r <= .5) break;
-      shade += `<path d="${arc(cx,cy,r,a0,a1,seg)}" stroke-width="${(.22*(1-i/(n+1))).toFixed(3)}"/>`; }
-    spiral += arc(cx,cy,R,a0,a1,seg).replace(spiral ? /^M/ : /^$/, spiral ? 'L' : '');
-  }
-  let links = '';
-  for (const [p,x,y,s] of SQUARES){
-    const L = LBL[p];
-    links += `<a href="#/${p==='here'?'':p}" data-nav="${p}"><title>${p}</title>
-          <rect x="${x*U}" y="${y*U}" width="${s*U}" height="${s*U}" pathLength="100"/>
-          ${s>1?`<text class="fib" x="${x*U+1.6}" y="${y*U+3.6}" font-size="2.6">${s}</text>`:''}
-          <text ${L.t?'class="out"':''} x="${L.x}" y="${L.y}" text-anchor="${L.a}" font-size="${L.fs}">${L.t||p}</text></a>`;
-  }
-  svg.setAttribute('viewBox','-4 -4 138 88');
-  // the whole plate, and a smaller copy of it inside the play square, and another inside that…
-  const base = `
-    <rect class="plate" x="-4" y="-4" width="138" height="88"/>
-    <rect class="frame" x="-2.4" y="-2.4" width="134.8" height="84.8"/>
-    <g class="shade">${shade}</g>
-    ${links}
-    <path class="arc" d="${spiral}"/>`;
-  let nest = '';
-  for (let i = 0; i < 4; i++) nest = `<g class="nest" transform="translate(${NEST.cx},${NEST.cy}) scale(${NEST.k})">${base}${nest}</g>`;
-  svg.innerHTML = base + nest;
-  svg.style.setProperty('--len', svg.querySelector('.arc').getTotalLength() + 1);
+  goldenPlate(svg); goldenView(svg, 0);
   document.getElementById('textnav').innerHTML = SQUARES.map(([p])=>`<a href="#/${p==='here'?'':p}" data-nav="${p}">${p}</a>`).join('<span class="sep">·</span>');
 }
 
